@@ -2,15 +2,43 @@
 # Combine with docker-compose.yml and infra/ollama-local.yml.
 services:
   backend:
-    environment:
+    environment: &local-api-environment
       APP_DATABASE_URL: sqlite:////app/data/app.db
       QUERY_DATABASE_URL: sqlite:////app/data/commerce.db
       WORKSPACE_DIRECTORY: /app/data/workspaces
       # The existing local installation uses data/connection.key.
       CONNECTION_ENCRYPTION_KEY: ''
       QDRANT_URL: http://querymind-qdrant:6333
+      REDIS_URL: redis://redis:6379/0
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-nomic-embed-text}
     volumes: !override
       - ./backend/data:/app/data
     depends_on: !override
       redis: { condition: service_healthy }
       ollama: { condition: service_healthy }
+  preview-api:
+    profiles: [preview]
+    image: querymind-backend:latest
+    environment:
+      <<: *local-api-environment
+      COOKIE_SECURE: 'true'
+      CORS_ORIGINS: ${PREVIEW_ORIGIN:-http://localhost:3000}
+    volumes:
+      - preview_data:/app/data
+    ports:
+      - '127.0.0.1:8002:8000'
+    depends_on:
+      redis: { condition: service_healthy }
+      ollama: { condition: service_healthy }
+    mem_limit: 1g
+    cpus: 2
+    healthcheck:
+      test: [CMD, python, -c, 'import urllib.request; urllib.request.urlopen("http://localhost:8000/api/health/live", timeout=3)']
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+volumes:
+  preview_data:

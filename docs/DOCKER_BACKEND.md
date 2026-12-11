@@ -38,6 +38,8 @@ Stopping preserves data. Ollama and Qdrant can remain running independently. Con
 
 Containerizing the backend does not give it an internet address. The planned temporary preview still needs a tunnel to the API and the resulting HTTPS origin configured as Vercel's server-only `API_INTERNAL_URL`. Only the API needs a tunnel; Ollama, Redis, Qdrant, and database files do not need public endpoints. Vercel access, allowed frontend origins, and secure cookie settings must be configured before the preview is verified.
 
+The optional `preview` Compose profile provides a separate `preview-api` on loopback port 8002 with secure cookies and its own `querymind_preview_data` volume. It does **not** mount the existing local data directory. The public demo starts with sample Commerce data and separate registrations; local accounts and notes are not copied into it. `PREVIEW_ORIGIN` must match the exact Vercel frontend origin before browser mutations are allowed. See [Vercel preview](VERCEL_PREVIEW.md).
+
 ## Verification
 
 The API, Redis, and Ollama containers became healthy. Existing user, notes, query, progress, and connection counts matched the pre-switch backup exactly. The frontend's existing authenticated session continued working through the Docker API. Backend checks: 173 passed, 65 optional external gates skipped, including regression cases for moved managed workspace paths. Five browser checks passed through the Docker API, including practice grading and optional notes. The full real Ollama workflow passed clarification, CREATE/refinement, INSERT, SELECT, ALTER, UPDATE, aggregation, DELETE, DROP, embeddings, and verification. The one-command startup helper was exercised successfully.
