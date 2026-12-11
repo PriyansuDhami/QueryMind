@@ -68,6 +68,12 @@ def resolve(db, user_id, database_id=None):
     if not record or record.owner_id != user_id:
         raise HTTPException(404, 'Database connection not found.')
     config = json.loads(cipher().decrypt(record.encrypted_config.encode()))
+    if config.get('managed', False):
+        # Managed files belong under the current server's workspace root.
+        # Recompute their location when moving between Windows and Docker.
+        url = 'sqlite:///' + managed_path(record.id).as_posix()
+        config['read_url'] = url
+        config['write_url'] = url
     return DatabaseAccess(record.id, record.name, config['read_url'], config.get('write_url'), set(json.loads(record.permissions)), config['tables'], config['schemas'], config.get('managed', False))
 
 

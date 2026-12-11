@@ -1,5 +1,7 @@
 # Ollama in Docker
 
+For the API, Redis, Qdrant, and Ollama together while preserving local accounts, use the [Docker backend setup](DOCKER_BACKEND.md). The commands below remain useful for Ollama alone.
+
 The existing local Windows application can use Docker Ollama through a loopback-only port. The complete Compose stack uses the service's internal Docker hostname.
 
 | Application location | Ollama URL |

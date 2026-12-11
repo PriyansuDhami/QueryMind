@@ -14,3 +14,7 @@ frontend/public/monaco/
 
 # Local Chromium diagnostics
 frontend/debug.log
+
+# Vercel local project and deployment credentials
+.vercel/
+.env*.local

@@ -30,6 +30,8 @@ Open [localhost:3000](http://localhost:3000). The API runs on port 8000. The lau
 
 Local mode uses SQLite. Manual SQL, schema inspection, study notes, and practice do not require model inference. For local assistance, follow the [Docker Ollama setup](docs/DOCKER_OLLAMA.md); it also explains the model service and Qdrant configuration.
 
+To run the API and its supporting services in Docker while keeping existing local accounts and notes, follow the [Docker backend setup](docs/DOCKER_BACKEND.md).
+
 For full Compose setup, environment variables, and deployment instructions, see [Setup](docs/SETUP.md). Keep generated environment files and database credentials out of Git.
 
 ## Getting started

@@ -25,6 +25,25 @@ def workspace(client, name='University'):
     return result.json()['id']
 
 
+@pytest.mark.parametrize('old_url,managed', [
+    ('sqlite:///E:/old-install/workspaces/example.db', True),
+    ('sqlite:////old-container/workspaces/example.db', True),
+    ('sqlite:///E:/external/database.db', False),
+])
+def test_managed_connections_follow_current_workspace_root(old_url, managed):
+    from types import SimpleNamespace
+    from app.connections import encrypt, managed_path
+    record = Connection(id='example', owner_id='owner', name='Saved workspace',
+        encrypted_config=encrypt({'read_url': old_url, 'write_url': old_url,
+                                  'tables': ['*'], 'schemas': ['main'], 'managed': managed}),
+        permissions='["SELECT", "INSERT"]')
+    db = SimpleNamespace(get=lambda *args: record)
+    access = resolve(db, 'owner', 'example')
+    expected = 'sqlite:///' + managed_path('example').as_posix() if managed else old_url
+    assert access.read_url == expected and access.write_url == expected
+    assert access.permissions == {'SELECT', 'INSERT'}
+
+
 def preview(client, database_id, sql):
     response = client.post('/api/operations/preview', json={'database_id': database_id, 'sql': sql})
     assert response.status_code == 200, response.text

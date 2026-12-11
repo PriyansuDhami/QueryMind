@@ -1,0 +1,16 @@
+# Local Windows frontend + Docker API, preserving the existing SQLite data.
+# Combine with docker-compose.yml and infra/ollama-local.yml.
+services:
+  backend:
+    environment:
+      APP_DATABASE_URL: sqlite:////app/data/app.db
+      QUERY_DATABASE_URL: sqlite:////app/data/commerce.db
+      WORKSPACE_DIRECTORY: /app/data/workspaces
+      # The existing local installation uses data/connection.key.
+      CONNECTION_ENCRYPTION_KEY: ''
+      QDRANT_URL: http://querymind-qdrant:6333
+    volumes: !override
+      - ./backend/data:/app/data
+    depends_on: !override
+      redis: { condition: service_healthy }
+      ollama: { condition: service_healthy }
