@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot <<SQL
+CREATE DATABASE qm_test;
+CREATE USER 'qm_test_reader'@'%' IDENTIFIED BY '$TEST_READER_PASSWORD';
+CREATE USER 'qm_test_writer'@'%' IDENTIFIED BY '$TEST_WRITER_PASSWORD';
+GRANT SELECT ON qm_test.* TO 'qm_test_reader'@'%';
+GRANT SELECT,INSERT,UPDATE,DELETE,CREATE,ALTER,DROP,INDEX,REFERENCES ON qm_test.* TO 'qm_test_writer'@'%';
+SQL

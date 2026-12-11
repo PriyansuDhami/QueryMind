@@ -1,0 +1,6 @@
+# Expose only Ollama for the existing Windows development application.
+# The full Compose stack continues using http://ollama:11434 internally.
+services:
+  ollama:
+    ports:
+      - '127.0.0.1:${OLLAMA_LOCAL_PORT:-11435}:11434'
