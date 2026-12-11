@@ -14,16 +14,16 @@ Study Notes is an authenticated course reader at `/study`, linked from the main 
 
 Examples use explicitly described teaching schemas. They do not install tables or bypass SQL approval. Transaction scripts, GraphQL operations, procedures, and other advanced syntax are educational content, not newly supported workspace execution modes. Advanced chapters introduce their subjects; the course does not claim to cover every database product or research topic. Relevant chapters link to engine or GraphQL documentation for further reading.
 
-## Personal notes and doubts
+## Optional personal notes
 
-Each chapter has separate notes and doubts fields. Students can type or select lesson text and choose **Add selected text to notes**, then **Save notes**. Notes are plain text and private to the authenticated account. The application stores them in its application database, independently of the selected query connection.
+A small Notes icon beside each chapter title opens a collapsible editor. The editor is hidden by default and supports Escape to close and return keyboard focus. Students can type or select lesson text and choose **Add selected text to notes**, then **Save notes**. The doubts field is removed from the reader. Notes are plain text and private to the authenticated account. The application stores them in its application database, independently of the selected query connection.
 
-- Notes: up to 20,000 characters per chapter; doubts: up to 10,000.
+- Notes: up to 20,000 characters per chapter. Existing stored data is preserved.
 - Saving is explicit. The UI distinguishes unsaved changes, saving, saved, and failure states.
 - Unsaved drafts use account-and-chapter-scoped session storage when available. They survive chapter changes and refresh in that tab, but are not an account backup and end with the browser session.
 - Successful saves clear the tab draft. The UI warns when tab storage is unavailable.
 - Revision checks reject a stale write with HTTP 409 instead of overwriting another tab's saved version. Keep/copy the draft before reloading and merging.
-- Clearing both fields and saving clears their stored contents.
+- Clearing the notes field and saving clears its stored contents.
 
 Migration `0004` adds `study_notes` with an account/chapter composite key. Local development applies it through the existing bootstrap; production must run Alembic as documented in [Setup](SETUP.md). No dependency was added.
 

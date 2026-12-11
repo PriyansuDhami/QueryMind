@@ -37,7 +37,14 @@
 .external { font-size: .75rem; color: var(--muted); }
 .pager { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--border); }
 .noResults p { font-size: .85rem; margin-bottom: 12px; }
-.personalNotes { border-top: 1px solid var(--border); padding-top: 26px; }
+.chapterTitle { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.notesControl { position: relative; flex-shrink: 0; }
+.notesToggle { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 4px; color: #c1b1d6; background: transparent; cursor: pointer; }
+.notesToggle:hover, .notesToggle[aria-expanded="true"] { background: #242031; border-color: #827098; }
+.article .personalNotes { position: absolute; z-index: 10; top: 44px; right: 0; width: min(420px, calc(100vw - 64px)); max-height: 70dvh; overflow-y: auto; margin: 0; padding: 18px; border: 1px solid #50465f; border-radius: 6px; background: var(--panel); box-shadow: 0 8px 24px #0003; }
+.personalNotes[hidden] { display: none; }
+.notesHeading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.notesHeading h3 { margin: 0; }
 .personalNotes > :global(.button) { margin-top: 14px; }
 .personalNotes label { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .88rem; margin: 18px 0 8px; font-weight: 550; }
 .personalNotes label span { font-size: .75rem; color: var(--muted); font-weight: 400; }

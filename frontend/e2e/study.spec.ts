@@ -58,14 +58,20 @@ test('study works on mobile with keyboard selection and contained code/table scr
   await page.getByRole('searchbox', { name: 'Search notes' }).fill('window');
   await picker.selectOption('window-functions');
   await expect(page.getByRole('heading', { name: 'Window functions: a worked guide', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Open notes', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: /^My notes / })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+  await page.getByRole('button', { name: 'Hide notes', exact: true }).click();
   await page.screenshot({ path: '../.tools/study-mobile.png', fullPage: true });
 });
 
-test('personal notes save selected text and doubts, preserve chapter drafts, and stay account-scoped', async ({ page }) => {
+test('optional notes save selected text, preserve chapter drafts, and stay account-scoped', async ({ page }) => {
   await register(page);
   await page.goto('/study?topic=transactions');
   const notes = page.getByRole('textbox', { name: /^My notes / });
-  const doubts = page.getByRole('textbox', { name: /^My doubts and questions/ });
+  await expect(notes).not.toBeVisible();
+  await expect(page.getByText('My doubts and questions')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Open notes', exact: true }).click();
   await expect(notes).toBeEnabled();
   await page.locator('article header > p').last().evaluate(element => {
     const range = document.createRange(); range.selectNodeContents(element);
@@ -74,25 +80,31 @@ test('personal notes save selected text and doubts, preserve chapter drafts, and
   });
   await page.getByRole('button', { name: 'Add selected text to notes', exact: true }).click();
   await expect(notes).toHaveValue(/all-or-nothing/);
-  await doubts.fill('How is rollback recorded?');
   await page.getByRole('button', { name: 'Save notes', exact: true }).click();
-  await expect(page.getByText('Notes and doubts saved to your account.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Notes saved to your account.', { exact: true })).toBeVisible();
   await page.reload();
-  await expect(doubts).toHaveValue('How is rollback recorded?');
+  await page.getByRole('button', { name: 'Open notes', exact: true }).click();
+  await expect(notes).toHaveValue(/all-or-nothing/);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Open notes', exact: true })).toBeFocused();
+  await expect(notes).not.toBeVisible();
+  await page.getByRole('button', { name: 'Open notes', exact: true }).click();
   await notes.fill('My unsaved revision');
   await page.getByRole('button', { name: 'Next chapter', exact: true }).click();
+  await page.getByRole('button', { name: 'Open notes', exact: true }).click();
   await expect(notes).toHaveValue('');
   await page.getByRole('button', { name: 'Previous chapter', exact: true }).click();
+  await page.getByRole('button', { name: 'Open notes', exact: true }).click();
   await expect(notes).toHaveValue('My unsaved revision');
   await page.getByRole('button', { name: 'Save notes', exact: true }).click();
-  await expect(page.getByText('Notes and doubts saved to your account.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Notes saved to your account.', { exact: true })).toBeVisible();
   await page.screenshot({ path: '../.tools/study-desktop.png', fullPage: true });
   await page.request.post('/api/auth/logout', { headers: { 'X-QueryMind-Request': '1' } });
   await register(page);
   await page.goto('/study?topic=transactions');
+  await page.getByRole('button', { name: 'Open notes', exact: true }).click();
   await expect(notes).toBeEnabled();
   await expect(notes).toHaveValue('');
-  await expect(doubts).toHaveValue('');
 });
 
 test('failed notes load can retry and a failed save keeps the draft', async ({ page }) => {
@@ -104,6 +116,7 @@ test('failed notes load can retry and a failed save keeps the draft', async ({ p
     return route.continue();
   });
   await page.goto('/study');
+  await page.getByRole('button', { name: 'Open notes', exact: true }).click();
   const notes = page.getByRole('textbox', { name: /^My notes / });
   await expect(page.locator('[data-study-notes]').getByRole('alert')).toContainText('Notes temporarily unavailable.');
   await expect(notes).toBeDisabled();
@@ -115,7 +128,8 @@ test('failed notes load can retry and a failed save keeps the draft', async ({ p
   await expect(notes).toHaveValue('<script>This is plain study text</script>');
   failSave = false;
   await page.getByRole('button', { name: 'Save notes', exact: true }).click();
-  await expect(page.getByText('Notes and doubts saved to your account.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Notes saved to your account.', { exact: true })).toBeVisible();
   await page.reload();
+  await page.getByRole('button', { name: 'Open notes', exact: true }).click();
   await expect(notes).toHaveValue('<script>This is plain study text</script>');
 });

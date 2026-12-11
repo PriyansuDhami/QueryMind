@@ -10,7 +10,7 @@ A database workspace for writing SQL, inspecting schemas, and learning DBMS conc
 - Live database map, table details, and migration drafts.
 - Private connections with permissions for supported reads and writes.
 - SQL practice with sample data, hints, saved drafts, and hidden test cases. Daily questions are released from a reviewed queue at midnight India time.
-- Study Notes: 34 searchable chapters covering database fundamentals, relational design, SQL, window functions, transactions, internals, security, and GraphQL, with worked examples, revision questions, and private chapter notes and doubts.
+- Study Notes: 34 searchable chapters covering database fundamentals, relational design, SQL, window functions, transactions, internals, security, and GraphQL, with worked examples, revision questions, and optional private chapter notes.
 - Optional local SQL assistance using Ollama, live schema tools, and scoped retrieval.
 
 ## Run locally

@@ -57,7 +57,7 @@ export default function Study({ userId }: { userId: string }) {
         </>}
       </aside>
       <article className={styles.article} aria-labelledby="study-chapter-title">
-        <header><p className={styles.chapterNumber}>{chapter.group} · Chapter {index + 1} of {studyChapters.length}</p><h2 id="study-chapter-title" tabIndex={-1} ref={articleHeading}>{chapter.title}</h2><p>{chapter.summary}</p></header>
+        <header><p className={styles.chapterNumber}>{chapter.group} · Chapter {index + 1} of {studyChapters.length}</p><div className={styles.chapterTitle}><h2 id="study-chapter-title" tabIndex={-1} ref={articleHeading}>{chapter.title}</h2><StudyNotes key={chapter.id} chapterId={chapter.id} userId={userId} /></div><p>{chapter.summary}</p></header>
         {index === 0 && <div className={styles.readingTip}>New to databases? Start here, then use Next chapter. The SQL examples use teaching tables; each practice exercise provides its own schema.</div>}
         {chapter.sections.map((section, sectionIndex) => <section key={section.title} aria-labelledby={`study-section-${sectionIndex}`}>
           <h3 id={`study-section-${sectionIndex}`}>{section.title}</h3>
@@ -68,7 +68,6 @@ export default function Study({ userId }: { userId: string }) {
         </section>)}
         <section className={styles.revision} aria-labelledby="self-check-title"><h3 id="self-check-title">Check your understanding</h3><p>{chapter.question}</p><details key={chapter.id}><summary>Show answer</summary><p>{chapter.answer}</p></details></section>
         {chapter.sources && <section className={styles.references}><h3>Further reading</h3><ul>{chapter.sources.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.title}<span className={styles.external}> (opens in a new tab)</span></a></li>)}</ul></section>}
-        <StudyNotes key={chapter.id} chapterId={chapter.id} userId={userId} />
         <nav className={styles.pager} aria-label="Chapter navigation">{index > 0 ? <Button variant="outline" onClick={() => choose(studyChapters[index - 1].id)}>Previous chapter</Button> : <span />}{index < studyChapters.length - 1 ? <Button variant="outline" onClick={() => choose(studyChapters[index + 1].id)}>Next chapter</Button> : <Button asChild variant="outline"><Link href="/practice?start=1">Start a practice exercise</Link></Button>}</nav>
       </article>
     </div>
