@@ -19,6 +19,7 @@ The printed HTTPS `trycloudflare.com` origin is the API destination. The tunnel 
 
 - Authenticate with the official Vercel CLI or connected deployment tools.
 - Verify the intended personal team, project, source commit, and preview environment.
+- Vercel assigns a new project's first deployment to its Production target. Obtain approval before that first publish, even for this separate demo project; later deployments can use Preview.
 - Select `frontend` as the project root, Next.js as the framework, and Node 24.
 - Set server-only `API_INTERNAL_URL` to the tunnel's HTTPS origin for the build. Rebuild after it changes.
 - Do not upload local `.env`, `.vercel` credentials, test traces, database files, or model weights.
