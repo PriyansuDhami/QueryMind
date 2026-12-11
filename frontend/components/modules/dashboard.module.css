@@ -31,7 +31,7 @@
 .progress::-moz-progress-bar { background: #9d87d5; }
 .sectionHeading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
 .sectionHeading h2 { font-size: .9375rem; font-weight: 550; }
-.tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
 .tool { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; align-content: start; padding: 20px 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; }
 .tool > svg { color: #a399bc; margin-top: 1px; }
 .tool h3 { font-size: .875rem; font-weight: 550; }

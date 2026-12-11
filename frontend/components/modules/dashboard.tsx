@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Code2, Database, GraduationCap, Network, PencilRuler, RefreshCw } from 'lucide-react';
+import { BookOpen, Code2, Database, GraduationCap, Network, PencilRuler, RefreshCw } from 'lucide-react';
 import Link from 'next/link';
 import type { DashboardData, User } from '@/lib/api';
 import { Empty, Heading, Notice, Status, useLoad } from '../shared';
@@ -10,6 +10,7 @@ import styles from './dashboard.module.css';
 import { useConnection } from '../connection-context';
 
 const tools = [
+  { href: '/study', title: 'Study Notes', description: 'Learn database fundamentals, SQL, and DBMS concepts.', icon: BookOpen },
   { href: '/assistant', title: 'SQL Workspace', description: 'Write, review, and run SQL queries.', icon: Code2 },
   { href: '/map', title: 'Schema Explorer', description: 'Inspect tables, columns, and foreign keys.', icon: Network },
   { href: '/designer', title: 'Table Designer', description: 'Design tables and review migration drafts.', icon: PencilRuler },
@@ -29,7 +30,7 @@ export default function Dashboard({ user }: { user: User }) {
       <Heading title="Dashboard" action={<span className={styles.user}>Signed in as <strong>{user.name}</strong></span>}>
         Manage your database connection, SQL queries, and practice activity.
       </Heading>
-      {data && data.queries === 0 && data.solved === 0 && <section className="panel beginner-start" aria-label="Getting started"><div><h2>New to SQL?</h2><p>Start with a guided exercise using sample data.</p></div><Button asChild variant="outline"><Link href="/practice?start=1">Start learning SQL</Link></Button></section>}
+      {data && data.queries === 0 && data.solved === 0 && <section className="panel beginner-start" aria-label="Getting started"><div><h2>New to SQL?</h2><p>Read database basics or start a guided SQL exercise.</p></div><Button asChild variant="outline"><Link href="/study">Read database basics</Link></Button><Button asChild variant="outline"><Link href="/practice?start=1">Start learning SQL</Link></Button></section>}
       {error && <Notice text={`Unable to load dashboard data. ${error}`} error />}
       <section className={`panel ${styles.connection}`} aria-labelledby="active-database-title" aria-busy={loading}>
         <div className={styles.connectionIdentity}>

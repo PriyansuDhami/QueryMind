@@ -141,3 +141,13 @@ class DailyQuestion(Base):
     publish_on: Mapped[date] = mapped_column(Date, unique=True, index=True)
     content: Mapped[str] = mapped_column(Text)
     sql_hash: Mapped[str] = mapped_column(String(64), unique=True)
+
+
+class StudyNote(Base):
+    __tablename__ = 'study_notes'
+    user_id: Mapped[str] = mapped_column(ForeignKey('users.id'), primary_key=True)
+    chapter_id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    notes: Mapped[str] = mapped_column(Text, default='')
+    doubts: Mapped[str] = mapped_column(Text, default='')
+    revision: Mapped[int] = mapped_column(Integer, default=1)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=now)

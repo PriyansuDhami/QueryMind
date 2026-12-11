@@ -11,3 +11,6 @@ test-results/
 .tools/
 frontend/public/monaco/
 *.tsbuildinfo
+
+# Local Chromium diagnostics
+frontend/debug.log

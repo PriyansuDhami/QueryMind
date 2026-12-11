@@ -52,6 +52,8 @@ from .assistant_api import router as assistant_router
 from .connections import resolve
 from .operation_validation import validate_operation
 app.include_router(assistant_router)
+from .study_api import router as study_router
+app.include_router(study_router)
 @app.get("/")
 def root():
     return {

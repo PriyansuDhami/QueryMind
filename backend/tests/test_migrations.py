@@ -11,7 +11,7 @@ def test_migration_roundtrip(tmp_path, monkeypatch):
     config = Config('alembic.ini')
     command.upgrade(config, 'head')
     engine = create_engine(url)
-    assert set(inspect(engine).get_table_names()) == {'users', 'sessions', 'queries', 'drafts', 'progress', 'audit_events', 'alembic_version', 'database_connections', 'conversations', 'conversation_messages', 'operation_approvals', 'query_details', 'practice_calendar', 'daily_questions'}
+    assert set(inspect(engine).get_table_names()) == {'users', 'sessions', 'queries', 'drafts', 'progress', 'audit_events', 'alembic_version', 'database_connections', 'conversations', 'conversation_messages', 'operation_approvals', 'query_details', 'practice_calendar', 'daily_questions', 'study_notes'}
     command.downgrade(config, 'base')
     assert inspect(engine).get_table_names() == ['alembic_version']
     engine.dispose()
