@@ -1,10 +1,17 @@
-name: QueryMind checks
-on: [push, pull_request]
+name: QueryMind CI/CD
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: querymind-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   backend:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -16,6 +23,7 @@ jobs:
       - run: docker compose config --quiet
   browser:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -47,3 +55,58 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: browser-report, path: frontend/playwright-report }
+  deploy:
+    name: Deploy frontend to Vercel
+    needs: [backend, browser]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24', cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - name: Check deployment credentials
+        shell: bash
+        run: |
+          for name in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            if [ -z "${!name}" ]; then
+              echo "Missing GitHub Actions secret: $name"
+              exit 1
+            fi
+          done
+      - name: Pull production configuration
+        run: npx --yes vercel@69.0.0 pull --yes --environment=production --token="$VERCEL_TOKEN"
+      - name: Check configured demo API
+        run: |
+          node --env-file=.vercel/.env.production.local --input-type=module - <<'NODE'
+          const origin = process.env.API_INTERNAL_URL;
+          if (!origin || new URL(origin).protocol !== 'https:') throw new Error('Configure the production API_INTERNAL_URL in Vercel.');
+          const response = await fetch(new URL('/api/health/live', origin), { signal: AbortSignal.timeout(30000) });
+          if (!response.ok) throw new Error(`Demo API health check failed (${response.status}). Keep its Docker services and tunnel running.`);
+          console.log('Configured demo API is reachable.');
+          NODE
+      - name: Build production frontend
+        run: npx --yes vercel@69.0.0 build --prod --token="$VERCEL_TOKEN"
+      - name: Deploy tested production build
+        run: npx --yes vercel@69.0.0 deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN" --json > "$RUNNER_TEMP/querymind-deployment.json"
+      - name: Check live frontend and API
+        run: |
+          curl --fail --silent --show-error --retry 3 --retry-delay 5 https://querymind-preview.vercel.app/ > /dev/null
+          curl --fail --silent --show-error --retry 3 --retry-delay 5 https://querymind-preview.vercel.app/api/health/live
+      - name: Record deployment
+        run: |
+          node --input-type=module - <<'NODE'
+          import { readFileSync, appendFileSync } from 'node:fs';
+          const result = JSON.parse(readFileSync(`${process.env.RUNNER_TEMP}/querymind-deployment.json`, 'utf8'));
+          const deployment = result.deployment;
+          if (!deployment?.url) throw new Error('Vercel did not return a deployment URL.');
+          const url = deployment.url.startsWith('https://') ? deployment.url : `https://${deployment.url}`;
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### QueryMind deployment\n\nCommit: ${process.env.GITHUB_SHA}\n\n[Open QueryMind](https://querymind-preview.vercel.app)\n\n[Deployment](${url})\n`);
+          NODE
