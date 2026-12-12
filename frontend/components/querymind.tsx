@@ -47,7 +47,7 @@ export default function QueryMind({ module }: { module: string }) {
       <aside className="sidebar">
         <Link href="/" className="brand"><span className="brand-mark"><Layers3 size={22} /></span><span>Query<span className="brand-light">Mind</span></span></Link>
         <span className="nav-label">WORKSPACE</span>
-        <nav aria-label="Main navigation">{navigation.map((n) => <Link key={n.key} href={href(n.key)} title={collapsed ? n.label : undefined} className={`${module === n.key ? 'active' : ''} ${n.key === 'history' ? 'nav-divider' : ''}`} onClick={() => setMobile(false)}><n.icon size={19} /><span>{n.label}</span></Link>)}</nav>
+        <nav aria-label="Main navigation">{navigation.map((n) => <Link key={n.key} href={href(n.key)} aria-current={module === n.key ? 'page' : undefined} title={collapsed ? n.label : undefined} className={`${module === n.key ? 'active' : ''} ${n.key === 'history' ? 'nav-divider' : ''}`} onClick={() => setMobile(false)}><n.icon size={19} /><span>{n.label}</span></Link>)}</nav>
         <div className="sidebar-bottom"><ConnectionIndicator /><button className="profile" onClick={() => router.push('/settings')}><span className="avatar">{user.name.slice(0, 1).toUpperCase()}</span><span><strong>{user.name}</strong><small>Personal account</small></span><Settings2 size={16} /></button></div>
       </aside>
       <div className="main-shell">

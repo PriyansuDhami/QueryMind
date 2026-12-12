@@ -1,5 +1,5 @@
 .study { min-width: 0; }
-.study :global(.page-heading h1) { font-size: 1.6rem; }
+.study :global(.page-heading h1) { font-size: 1.875rem; }
 .layout { display: grid; grid-template-columns: 255px minmax(0, 1fr); gap: 26px; align-items: start; }
 .contents { border: 1px solid var(--border); background: var(--panel); border-radius: 6px; padding: 16px; position: sticky; top: 85px; max-height: calc(100dvh - 110px); overflow-y: auto; }
 .contents label { display: block; font-size: .85rem; font-weight: 550; margin-bottom: 8px; }
@@ -8,8 +8,8 @@
 .chapterNav h2 { font-size: .75rem; color: var(--muted); margin: 18px 0 7px; font-weight: 600; }
 .chapterNav a { display: flex; gap: 9px; font-size: .82rem; line-height: 1.5; border-left: 2px solid transparent; padding: 8px; margin: 2px -5px; border-radius: 2px; }
 .chapterNav a span { color: var(--muted); font-variant-numeric: tabular-nums; }
-.chapterNav a:hover { background: #20202d; }
-.chapterNav a[aria-current] { background: #242031; color: #d7c9f5; border-left-color: #a68acd; }
+.chapterNav a:hover { background: #ffffff06; }
+.chapterNav a[aria-current] { background: #ffffff09; color: #d7cfdf; border-left-color: #b3a0d4; }
 .contents .mobilePicker { display: none; }
 .article { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: clamp(20px, 3vw, 40px); min-width: 0; max-width: 1000px; }
 .article header { border-bottom: 1px solid var(--border); padding-bottom: 22px; }
@@ -21,15 +21,15 @@
 .article p + p { margin-top: 12px; }
 .article ul { padding-left: 22px; }
 .article li + li { margin-top: 9px; }
-.article pre { background: #10121b; border: 1px solid var(--border); padding: 18px; border-radius: 4px; overflow-x: auto; max-width: 100%; margin-top: 16px; font: .82rem/1.8 Consolas, monospace; color: #d3c5ee; tab-size: 2; }
+.article pre { background: #141417; border: 1px solid var(--border); padding: 18px; border-radius: 4px; overflow-x: auto; max-width: 100%; margin-top: 16px; font: .82rem/1.8 Consolas, monospace; color: #d3c5ee; tab-size: 2; }
 .tableScroll { max-width: 100%; overflow-x: auto; margin-top: 15px; border: 1px solid var(--border); border-radius: 4px; }
 .tableScroll table { width: 100%; min-width: 420px; font-size: .85rem; border-collapse: collapse; }
 .tableScroll caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .tableScroll th, .tableScroll td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.65; white-space: normal; }
-.tableScroll thead th { background: #1c1d29; font-weight: 600; position: static; }
+.tableScroll thead th { background: #222226; font-weight: 600; position: static; }
 .tableScroll tbody th { font-weight: 500; color: #dedbe7; background: transparent; position: static; }
 .tableScroll td { color: #c4c4d1; }
-.readingTip { padding: 14px 16px; margin-top: 22px; border-left: 2px solid #9b80be; background: #211f2b; font-size: .85rem; line-height: 1.8; color: #cdc7da; }
+.readingTip { padding: 14px 16px; margin-top: 22px; border-left: 2px solid #9b80be; background: #222027; font-size: .85rem; line-height: 1.8; color: #cdc7da; }
 .revision { border-top: 1px solid var(--border); padding-top: 24px; }
 .revision details { margin-top: 14px; }
 .revision summary { color: #d3bee9; cursor: pointer; font-size: .88rem; padding: 8px 0; }
@@ -40,15 +40,15 @@
 .chapterTitle { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .notesControl { position: relative; flex-shrink: 0; }
 .notesToggle { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 4px; color: #c1b1d6; background: transparent; cursor: pointer; }
-.notesToggle:hover, .notesToggle[aria-expanded="true"] { background: #242031; border-color: #827098; }
-.article .personalNotes { position: absolute; z-index: 10; top: 44px; right: 0; width: min(420px, calc(100vw - 64px)); max-height: 70dvh; overflow-y: auto; margin: 0; padding: 18px; border: 1px solid #50465f; border-radius: 6px; background: var(--panel); box-shadow: 0 8px 24px #0003; }
+.notesToggle:hover, .notesToggle[aria-expanded="true"] { background: #2a262f; border-color: #827098; }
+.article .personalNotes { position: absolute; z-index: 10; top: 44px; right: 0; width: min(420px, calc(100vw - 64px)); max-height: 70dvh; overflow-y: auto; margin: 0; padding: 18px; border: 1px solid #4a424f; border-radius: 6px; background: var(--panel); box-shadow: 0 8px 24px #0003; }
 .personalNotes[hidden] { display: none; }
 .notesHeading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .notesHeading h3 { margin: 0; }
 .personalNotes > :global(.button) { margin-top: 14px; }
 .personalNotes label { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .88rem; margin: 18px 0 8px; font-weight: 550; }
 .personalNotes label span { font-size: .75rem; color: var(--muted); font-weight: 400; }
-.personalNotes textarea { width: 100%; resize: vertical; min-height: 90px; border: 1px solid var(--border); border-radius: 4px; background: #10121b; color: var(--text); padding: 12px; font-family: inherit; font-size: .88rem; line-height: 1.8; }
+.personalNotes textarea { width: 100%; resize: vertical; min-height: 90px; border: 1px solid var(--border); border-radius: 4px; background: #141417; color: var(--text); padding: 12px; font-family: inherit; font-size: .88rem; line-height: 1.8; }
 .personalNotes textarea:focus-visible { outline: 2px solid #c2a7e9; outline-offset: 2px; }
 .noteActions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
 .noteActions span { font-size: .78rem; color: var(--muted); }
@@ -57,3 +57,6 @@
 .study :is(a, button, input, select, summary, pre, [tabindex]):focus-visible { outline: 2px solid #c2a7e9; outline-offset: 3px; }
 @media (max-width: 1050px) { .layout { grid-template-columns: minmax(0, 1fr); gap: 18px; } .contents { position: static; max-height: none; } .chapterNav { display: none; } .contents .mobilePicker { display: block; } .mobilePicker select { display: block; margin-top: 8px; } .count { margin-bottom: 12px; } }
 @media (max-width: 480px) { .article { padding: 18px 14px; } .article p, .article li { font-size: .88rem; } .pager { gap: 8px; } .pager :global(.button) { padding-inline: 10px; font-size: .78rem; } }
+
+@media (max-width: 480px) { .study :global(.page-heading h1) { font-size: 1.6rem; } }
+@media (max-width: 760px) { .article h2 { scroll-margin-top: 132px; } }

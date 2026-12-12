@@ -73,6 +73,8 @@ Start the application before browser tests. Live-model and external-database che
 
 ## Deployment
 
+The [temporary demo](https://querymind-preview.vercel.app) uses a separate sample database and requires the local Docker services and tunnel to stay running. Create a separate demo account; local accounts and notes are not copied.
+
 For Vercel, use `frontend` as the root and set the server-only `API_INTERNAL_URL` to an HTTPS backend. The existing backend needs persistent storage and separately running model/retrieval services; deployment configuration is in [Setup](docs/SETUP.md).
 
-See [architecture](docs/ARCHITECTURE.md), [SQL assistant behavior](docs/ASSISTANT.md), and [daily question scheduling](docs/DAILY_PRACTICE.md) for implementation details. SQL Server support remains experimental. Public production deployment has not been completed.
+See [interface refinement](docs/INTERFACE_REFINEMENT.md), [architecture](docs/ARCHITECTURE.md), [SQL assistant behavior](docs/ASSISTANT.md), and [daily question scheduling](docs/DAILY_PRACTICE.md) for implementation details. SQL Server support remains experimental. Public production deployment has not been completed.
