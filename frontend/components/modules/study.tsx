@@ -38,9 +38,7 @@ export default function Study({ userId }: { userId: string }) {
   }
 
   return <div className={styles.study}>
-    <Heading title="Study Notes" action={<Button asChild variant="outline" size="sm"><Link href="/practice">Open SQL Practice</Link></Button>}>
-      Choose a topic or continue reading.
-    </Heading>
+    <Heading title="Study Notes" action={<Button asChild variant="outline" size="sm"><Link href="/practice">Open SQL Practice</Link></Button>} />
     <div className={styles.layout}>
       <aside className={styles.contents} aria-label="Study chapters">
         <label htmlFor="study-search">Search notes</label>

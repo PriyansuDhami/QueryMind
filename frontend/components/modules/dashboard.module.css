@@ -1,6 +1,6 @@
 .dashboard { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 26px; }
 .dashboard > :global(.page-heading) { margin-bottom: 2px; align-items: center; }
-.dashboard :global(.page-heading h1) { font-size: 1.875rem; letter-spacing: -.045em; margin: 0 0 10px; }
+.dashboard :global(.page-heading h1) { font-size: 1.75rem; letter-spacing: -.04em; margin: 0; }
 .dashboard :global(.page-heading p) { font-size: .875rem; }
 .dashboard > :global(.notice) { margin: 0; }
 .user { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: .75rem; overflow-wrap: anywhere; }
@@ -28,23 +28,23 @@
 .statistic { padding: 22px 24px; background: transparent; border: 0; border-right: 1px solid var(--border); border-radius: 0; }
 .statistic:last-child { border-right: 0; }
 .statistic h2 { font-size: .75rem; color: var(--muted); font-weight: 450; letter-spacing: 0; }
-.statisticValue { display: block; font-size: 2rem; font-weight: 500; letter-spacing: -.05em; font-variant-numeric: tabular-nums; margin: 8px 0 5px; line-height: 1.2; color: var(--purple); }
+.statisticValue { display: block; font-size: 2rem; font-weight: 500; letter-spacing: -.05em; font-variant-numeric: tabular-nums; margin: 8px 0 5px; line-height: 1.2; color: var(--text); }
 .statistic p { font-size: .75rem; }
 .progress { appearance: none; width: 100%; height: 3px; border: 0; display: block; margin-top: 13px; background: rgb(var(--ink-rgb) / 0.035); border-radius: 2px; overflow: hidden; }
 .progress::-webkit-progress-bar { background: rgb(var(--ink-rgb) / 0.035); }
-.progress::-webkit-progress-value { background: var(--purple); }
-.progress::-moz-progress-bar { background: var(--purple); }
+.progress::-webkit-progress-value { background: var(--green); }
+.progress::-moz-progress-bar { background: var(--green); }
 .sectionHeading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
 .sectionHeading h2 { font-size: .875rem; font-weight: 550; color: var(--text-secondary); }
 .tools { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
-.tool { grid-column: span 2; display: grid; grid-template-columns: 36px minmax(0, 1fr) 14px; grid-template-rows: auto 1fr; gap: 5px 13px; align-items: center; align-content: start; padding: 22px 18px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; min-width: 0; transition: background .16s, border-color .16s; }
+.tool { grid-column: span 2; display: grid; grid-template-columns: 36px minmax(0, 1fr) 14px; grid-template-rows: auto 1fr; gap: 5px 13px; align-items: center; align-content: start; padding: 22px 18px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; min-width: 0; transition: background-color 160ms ease, border-color 160ms ease, transform 180ms var(--ease-out); }
 .tool:nth-last-child(-n+2) { grid-column: span 3; }
 .toolIcon { grid-row: 1 / 3; display: grid; place-items: center; width: 36px; height: 38px; border-radius: 8px; background: rgb(var(--ink-rgb) / 0.020); border: 1px solid rgb(var(--ink-rgb) / 0.031); color: var(--text-secondary); }
 .tool h3 { grid-column: 2; font-size: .875rem; font-weight: 550; color: var(--text); }
 .tool p { grid-column: 2; font-size: .75rem; line-height: 1.7; margin: 0; }
 .toolArrow { grid-column: 3; grid-row: 1 / 3; color: var(--muted); }
-.tool:hover { border-color: color-mix(in srgb, var(--purple) 19.6%, transparent); background: var(--surface-raised); }
-.tool:hover .toolArrow { color: var(--purple); }
+.tool:hover { border-color: color-mix(in srgb, var(--green) 30%, var(--border)); background: var(--surface-raised); }
+.tool:hover .toolArrow, .tool:hover .toolIcon { color: var(--green); }
 .tool:focus-visible { outline-offset: 3px; }
 .recent > .sectionHeading { padding: 16px 22px; margin: 0; border-bottom: 1px solid var(--border); }
 .tableScroll { position: relative; overflow-x: auto; }
@@ -107,3 +107,5 @@
   .recent th:nth-child(3), .recent td:nth-child(3), .recent th:nth-child(4), .recent td:nth-child(4) { display: none; }
   .recent td, .recent th { padding: 14px 12px; }
 }
+
+@media (hover: hover) and (pointer: fine) { .tool:hover { transform: translateY(-2px); } }

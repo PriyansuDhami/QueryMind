@@ -28,3 +28,12 @@ Settings now keeps account details, appearance, and functional database controls
 Verification: TypeScript and production build passed. Both new theme browser checks and the existing desktop/mobile workspace journeys passed against the isolated Docker API (four scenarios). Checks include persistence, tab synchronization, keyboard switching, light Monaco/map styling, SQL draft preservation, navigation, execution, grading and sign-out. An earlier run against the local Windows bind-mounted API hit data-file errors; isolated-volume checks passed. The Windows installer passed its actual read-only prerequisite check and mocked checks for initial configuration, safe reruns, readiness failure, and occupied ports. Installation on a fresh Windows PC has not been exercised.
 
 Both theme scenarios also passed on the updated Vercel deployment. The first desktop attempt stalled while fetching the editor chunk; the rerun passed without an application change.
+
+
+## Motion and information density
+
+The interface now pairs neutral surfaces and the existing violet brand accent with restrained green operational states. Dashboard numbers use neutral text, progress uses green, active navigation uses a defined surface, and panels have minimal depth. Short transitions respond to hover/press, drawer opening, result arrival and dialogs. Content appears at full contrast; it does not fade through an unreadable state. System reduced-motion preferences disable animations and transitions.
+
+Repeated page subtitles, metric captions in normal states, raw database IDs in history, and implementation jargon in the designer were removed. Loading, empty, disconnected, error and approval messages remain. Workspace links have short functional descriptions. Both themes, phone navigation, optional notes and actual model integrations remain available, with no new application dependencies.
+
+TypeScript and the production build passed. The first browser regression run passed 25 of 26 scenarios and exposed a drawer-focus regression caused by transitioning visibility. That transition was removed while retaining transform animation; all four motion/mobile/map scenarios passed their targeted recheck. Actual models passed both opt-in checks. The separate table/map/CSV portability journey passed against the public site and the refined production build. See EXPORT_AND_REUSE.md for the supported manual transfer and current export limitations.

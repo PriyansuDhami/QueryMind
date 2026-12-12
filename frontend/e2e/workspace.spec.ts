@@ -47,7 +47,7 @@ test('registration, approved SQL, schema map, migration draft, practice and hist
   await page.getByRole('textbox', { name: 'Table name', exact: true }).fill('qa_notes');
   await page.getByRole('textbox', { name: 'Column 2 name', exact: true }).fill('content');
   await page.getByRole('button', { name: 'Generate preview', exact: true }).click();
-  await expect(page.getByText('Live schema execution is deferred. Drafts never modify your database.')).toBeVisible();
+  await expect(page.getByText('Drafts never modify your database.')).toBeVisible();
   await page.getByRole('button', { name: 'Save draft', exact: true }).click();
   await expect(page.getByText('Draft saved. No database changes were applied.')).toBeVisible();
   await page.getByRole('link', { name: 'Practice Mode', exact: true }).click();

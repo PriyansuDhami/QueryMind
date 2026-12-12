@@ -1,0 +1,31 @@
+:root { --ease-out: cubic-bezier(.22, .7, .25, 1); }
+
+body { transition: background-color 180ms ease, color 180ms ease; }
+.button, .icon-button, .sidebar nav a, .mobile-nav a, .draft-row, .challenge-row {
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms var(--ease-out);
+}
+.button:active:not(:disabled), .icon-button:active:not(:disabled) { transform: scale(.97); }
+.sidebar { transition: transform 220ms var(--ease-out); }
+.sidebar nav a.active svg, .mobile-nav a[aria-current=page] svg { color: var(--purple); }
+.notice[role=status] > svg { color: var(--green); }
+.page-heading h1 { text-wrap: balance; }
+.page-heading p:empty { display: none; }
+.result-panel, .map-table-list { animation: surface-enter 240ms var(--ease-out) both; }
+main > :first-child { animation: surface-enter 260ms var(--ease-out) both; }
+.modal-backdrop { animation: backdrop-enter 140ms ease both; }
+.modal { animation: dialog-enter 200ms var(--ease-out) both; }
+.schema-node { transition: border-color 160ms ease, box-shadow 160ms ease; }
+.schema-node:hover { border-color: color-mix(in srgb, var(--green) 40%, var(--border)); }
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover:not(:disabled) { transform: translateY(-1px); }
+  .sidebar nav a:hover { transform: translateX(2px); }
+  .challenge-row:hover, .draft-row:hover { background: rgb(var(--ink-rgb) / .035); }
+}
+@keyframes surface-enter { from { transform: translateY(4px); } to { transform: translateY(0); } }
+@keyframes backdrop-enter { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dialog-enter { from { opacity: 0; transform: translateY(8px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

@@ -9,7 +9,7 @@ import { ThemeToggle, useTheme } from '../theme';
 export default function Settings({ user, logout }: { user: User; logout: () => void }) {
   const { theme } = useTheme();
   return <>
-    <Heading title="Workspace settings">Manage your account, appearance, and databases.</Heading>
+    <Heading title="Workspace settings" />
     <div className="settings-grid">
       <section className="panel settings-panel">
         <h2>Personal account</h2>

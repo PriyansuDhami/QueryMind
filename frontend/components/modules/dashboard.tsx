@@ -10,11 +10,11 @@ import styles from './dashboard.module.css';
 import { useConnection } from '../connection-context';
 
 const tools = [
-  { href: '/assistant', title: 'SQL Workspace', description: 'Write, review, and run SQL queries.', icon: Code2 },
-  { href: '/map', title: 'Schema Explorer', description: 'Inspect tables, columns, and foreign keys.', icon: Network },
-  { href: '/designer', title: 'Table Designer', description: 'Design tables and review migration drafts.', icon: PencilRuler },
-  { href: '/practice', title: 'SQL Practice', description: 'Solve exercises and track your progress.', icon: GraduationCap },
-  { href: '/study', title: 'Study Notes', description: 'Learn database fundamentals, SQL, and DBMS concepts.', icon: BookOpen },
+  { href: '/assistant', title: 'SQL Workspace', description: 'Write SQL', icon: Code2 },
+  { href: '/map', title: 'Schema Explorer', description: 'Your tables and relationships', icon: Network },
+  { href: '/designer', title: 'Table Designer', description: 'Draft table changes', icon: PencilRuler },
+  { href: '/practice', title: 'SQL Practice', description: 'Solve exercises', icon: GraduationCap },
+  { href: '/study', title: 'Study Notes', description: 'Learn DBMS', icon: BookOpen },
 ];
 
 export default function Dashboard({ user }: { user: User }) {
@@ -27,9 +27,7 @@ export default function Dashboard({ user }: { user: User }) {
 
   return (
     <div className={styles.dashboard}>
-      <Heading title="Dashboard" action={<span className={styles.user}><span className={styles.userAvatar} aria-hidden="true">{user.name.slice(0, 1).toUpperCase()}</span><span>Signed in as <strong>{user.name}</strong></span></span>}>
-        Your database workspace.
-      </Heading>
+      <Heading title="Dashboard" action={<span className={styles.user}><span className={styles.userAvatar} aria-hidden="true">{user.name.slice(0, 1).toUpperCase()}</span><span>Signed in as <strong>{user.name}</strong></span></span>} />
       {data && data.queries === 0 && data.solved === 0 && <section className={`panel ${styles.onboarding}`} aria-label="Getting started"><div><h2>Start learning</h2></div><div className={styles.onboardingActions}><Button asChild variant="outline"><Link href="/study">Read database basics</Link></Button><Button asChild variant="outline"><Link href="/practice?start=1">Start learning SQL</Link></Button></div></section>}
       {error && <Notice text={`Unable to load dashboard data. ${error}`} error />}
       <section className={`panel ${styles.connection}`} aria-labelledby="active-database-title" aria-busy={loading}>
@@ -51,9 +49,9 @@ export default function Dashboard({ user }: { user: User }) {
         {connection && !connection.connected && <p className={styles.connectionWarning}>The database could not be reached. Check connection settings, then refresh. Practice and saved query history remain available.</p>}
       </section>
       <section className={styles.statistics} aria-label="Database statistics" aria-busy={loading}>
-        <Statistic label="Tables" value={connection?.connected ? connection.tables : '—'} detail={loading ? 'Loading schema…' : error ? 'Data unavailable' : connection?.connected ? 'In the active database' : 'Database disconnected'} />
-        <Statistic label="Queries" value={data?.queries ?? '—'} detail={loading ? 'Loading query count…' : error ? 'Data unavailable' : 'In your query history'} />
-        <Statistic label="Practice Progress" value={data ? `${data.solved} / ${data.question_count}` : '—'} detail={loading ? 'Loading progress…' : error ? 'Data unavailable' : 'Challenges solved'}>
+        <Statistic label="Tables" value={connection?.connected ? connection.tables : '—'} detail={loading ? 'Loading schema…' : error ? 'Data unavailable' : connection?.connected ? '' : 'Database disconnected'} />
+        <Statistic label="Queries" value={data?.queries ?? '—'} detail={loading ? 'Loading query count…' : error ? 'Data unavailable' : ''} />
+        <Statistic label="Practice Progress" value={data ? `${data.solved} / ${data.question_count}` : '—'} detail={loading ? 'Loading progress…' : error ? 'Data unavailable' : ''}>
           {data && data.question_count > 0 && <progress className={styles.progress} value={data.solved} max={data.question_count} aria-label="Practice challenges solved" />}
         </Statistic>
       </section>
@@ -103,5 +101,5 @@ export default function Dashboard({ user }: { user: User }) {
 }
 
 function Statistic({ label, value, detail, children }: { label: string; value: string | number; detail: string; children?: ReactNode }) {
-  return <div className={`panel ${styles.statistic}`}><h2>{label}</h2><strong className={styles.statisticValue}>{value}</strong><p>{detail}</p>{children}</div>;
+  return <div className={`panel ${styles.statistic}`}><h2>{label}</h2><strong className={styles.statisticValue}>{value}</strong>{detail && <p>{detail}</p>}{children}</div>;
 }

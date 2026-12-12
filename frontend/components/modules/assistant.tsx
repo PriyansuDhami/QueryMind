@@ -105,7 +105,7 @@ export default function Assistant() {
     });
   }
   return <>
-    <Heading title="SQL Workspace" action={<span className="badge violet">{connection?.dialect || 'SQL'}</span>}>Write and run queries on {connection?.name || 'the selected database'}.</Heading>
+    <Heading title="SQL Workspace" action={<span className="badge violet">{connection?.dialect || 'SQL'}</span>} />
     <div className={styles.toolbar}>
       <div className="tabs" aria-label="Assistant mode">{[['editor', 'SQL editor'], ['chat', 'Query helper'], ['explorer', 'Database explorer']].map(([key, label]) => <button type="button" key={key} className={mode === key ? 'active' : ''} aria-pressed={mode === key} onClick={() => setMode(key)}>{label}</button>)}</div>
       <span className={styles.permissions}>{!connection ? 'Loading permissions…' : connection.permissions.some(p => p !== 'SELECT') ? 'Changes require approval' : 'Read-only connection'}</span>
