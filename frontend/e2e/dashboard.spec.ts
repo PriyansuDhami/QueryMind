@@ -94,7 +94,7 @@ test('populated dashboard reflects real queries and practice progress on desktop
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
   await page.screenshot({ path: '../docs/screenshots/dashboard-overview-mobile.png', fullPage: true });
-  await page.getByRole('link', { name: 'Open query: SQL workspace query', exact: true }).focus();
+  await page.getByRole('link', { name: 'SQL workspace query', exact: true }).focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(new RegExp(`/assistant\\?query=${query.query_id}$`));
   await expect(page.getByRole('heading', { name: 'SQL Workspace', exact: true })).toBeVisible();

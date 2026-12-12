@@ -29,3 +29,6 @@
 .firstQuery{border:1px solid var(--border);border-radius:6px;padding:12px 16px;margin-bottom:18px;font-size:.8125rem}.firstQuery>strong{display:block;margin-bottom:4px}.firstQuery p{line-height:1.7}.moreTools{border-top:1px solid var(--border)}.moreTools>summary{padding:12px 20px;color:var(--muted);font-size:.8125rem;cursor:pointer}.moreTools .developerActions{border-top:0}
 
 .readOnlyHelp{font-size:.8125rem;margin-bottom:16px;line-height:1.7}.readOnlyHelp a{text-decoration:underline;text-underline-offset:3px;color:var(--purple)}
+.firstQuery summary { cursor: pointer; color: var(--muted); padding-block: 4px; }
+.firstQuery[open] summary { margin-bottom: 8px; }
+@media (max-width: 760px) { .toolbar { gap: 8px; margin-bottom: 14px; } .permissions { display: none; } .toolbar .tabs { width: 100%; } .toolbar .tabs button { flex: 1; padding-inline: 8px; font-size: .75rem; } .firstQuery { margin-bottom: 14px; padding: 8px 12px; } .chatHeading { padding: 14px; } .chatHeading select { max-width: 150px; } .composer { padding: 14px; } .composerFooter { justify-content: flex-end; } }

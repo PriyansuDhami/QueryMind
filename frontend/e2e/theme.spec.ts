@@ -39,8 +39,8 @@ test('light theme persists and covers workspace, editor, map, practice, study an
     await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     if (link === 'Database Map') {
-      await expect(page.locator('.schema-node')).toHaveCount(4);
-      await expect(page.locator('.react-flow')).toHaveClass(/light/);
+      await expect(page.getByRole('heading', { name: 'Choose your database', exact: true })).toBeVisible();
+      await expect(page.locator('.schema-node')).toHaveCount(0);
     }
   }
   await expect(page.getByRole('heading', { name: 'Service connections' })).toHaveCount(0);

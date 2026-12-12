@@ -60,3 +60,13 @@
 
 @media (max-width: 480px) { .study :global(.page-heading h1) { font-size: 1.6rem; } }
 @media (max-width: 760px) { .article h2 { scroll-margin-top: 132px; } }
+
+@media (max-width: 760px) {
+  .contents { padding: 14px; }
+  .count { margin: 8px 0 12px; }
+  .contents input, .contents select { min-height: 44px; font-size: 16px; }
+  .article { padding: 20px 16px; }
+  .article header > p:last-child { font-size: .875rem; }
+  .readingTip { display: none; }
+  .pager :global(.button) { min-height: 44px; }
+}

@@ -86,3 +86,24 @@
   .recent table { min-width: 560px; }
   .recent th, .recent td { padding-inline: 18px; }
 }
+@media (max-width: 760px) {
+  .dashboard { gap: 18px; }
+  .user { display: none; }
+  .onboarding { padding: 16px; gap: 12px; }
+  .onboardingActions :global(.button) { min-height: 44px; }
+  .connection { padding: 16px; gap: 12px; }
+  .connectionActions { flex-basis: 100%; display: grid; grid-template-columns: auto 1fr; }
+  .connectionActions :global(.button) { min-height: 44px; }
+  .statistic { padding: 16px 10px; }
+  .statistic h2 { min-height: 32px; font-size: .6875rem; }
+  .statisticValue { font-size: 1.25rem; white-space: nowrap; }
+  .statistic p { display: none; }
+  .tool, .tool:nth-last-child(-n+2), .tool:last-child { padding: 16px; grid-template-rows: auto; }
+  .toolIcon, .toolArrow { grid-row: 1; }
+  .tool p { display: none; }
+  .tool h3 { font-size: .875rem; }
+  .recent table { min-width: 0; table-layout: fixed; }
+  .recent .queryCell { width: 65%; }
+  .recent th:nth-child(3), .recent td:nth-child(3), .recent th:nth-child(4), .recent td:nth-child(4) { display: none; }
+  .recent td, .recent th { padding: 14px 12px; }
+}

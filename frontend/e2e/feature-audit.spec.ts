@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { randomBytes } from 'node:crypto';
+import { createMapDatabase } from './map-helpers';
 
 test.beforeEach(async ({ context }) => {
   const response = await context.request.post('/api/auth/register', {
@@ -29,7 +30,13 @@ test('meaningful charts, CSV, copy, map tools and draft connection restoration',
   expect(csv).toContain('Office');
   await page.getByRole('button', { name: 'Copy', exact: true }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('AVG');
+  const mapDatabase = await createMapDatabase(context.request, 'Map database', [
+    'CREATE TABLE customers(id INTEGER PRIMARY KEY)', 'CREATE TABLE products(id INTEGER PRIMARY KEY)',
+    'CREATE TABLE orders(id INTEGER PRIMARY KEY,customer_id INTEGER REFERENCES customers(id))',
+    'CREATE TABLE order_items(id INTEGER PRIMARY KEY,product_id INTEGER REFERENCES products(id))',
+  ]);
   await page.getByRole('button', { name: 'Highlight schema', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Map database' }).selectOption(mapDatabase.id);
   await expect(page.locator('.schema-node.highlighted')).toHaveCount(1);
   await page.getByLabel('Search tables').fill('PRODUCTS');
   await expect(page.locator('.schema-node')).toHaveCount(1);

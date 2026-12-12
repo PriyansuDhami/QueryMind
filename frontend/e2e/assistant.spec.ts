@@ -70,6 +70,7 @@ test('connection switching, approval, writes, schema refresh and permission revo
   await approve(page, 'DROP students');
   await expect(page.locator('aside summary').filter({ hasText: 'main.students' })).not.toBeVisible();
   await page.goto('/settings');
+  await page.getByText('Database permissions', { exact: true }).click();
   await page.getByLabel('DROP', { exact: true }).uncheck();
   await page.getByRole('button', { name: 'Save permissions', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Connection permissions saved.' })).toBeVisible();

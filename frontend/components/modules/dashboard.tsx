@@ -28,9 +28,9 @@ export default function Dashboard({ user }: { user: User }) {
   return (
     <div className={styles.dashboard}>
       <Heading title="Dashboard" action={<span className={styles.user}><span className={styles.userAvatar} aria-hidden="true">{user.name.slice(0, 1).toUpperCase()}</span><span>Signed in as <strong>{user.name}</strong></span></span>}>
-        Manage your database connection, SQL queries, and practice activity.
+        Your database workspace.
       </Heading>
-      {data && data.queries === 0 && data.solved === 0 && <section className={`panel ${styles.onboarding}`} aria-label="Getting started"><div><h2>New to SQL?</h2><p>Read database basics or start a guided SQL exercise.</p></div><div className={styles.onboardingActions}><Button asChild variant="outline"><Link href="/study">Read database basics</Link></Button><Button asChild variant="outline"><Link href="/practice?start=1">Start learning SQL</Link></Button></div></section>}
+      {data && data.queries === 0 && data.solved === 0 && <section className={`panel ${styles.onboarding}`} aria-label="Getting started"><div><h2>Start learning</h2></div><div className={styles.onboardingActions}><Button asChild variant="outline"><Link href="/study">Read database basics</Link></Button><Button asChild variant="outline"><Link href="/practice?start=1">Start learning SQL</Link></Button></div></section>}
       {error && <Notice text={`Unable to load dashboard data. ${error}`} error />}
       <section className={`panel ${styles.connection}`} aria-labelledby="active-database-title" aria-busy={loading}>
         <div className={styles.connectionIdentity}>

@@ -1,10 +1,10 @@
 'use client';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { ThemeToggle } from './theme';
 import { useRouter } from 'next/navigation';
-import { BookOpen, LayoutDashboard, Network, PencilRuler, GraduationCap, History, Settings2, PanelLeftClose, PanelLeftOpen, Database, ChevronRight, Plus, Code2, Layers3, Menu, Loader2 } from 'lucide-react';
+import { BookOpen, LayoutDashboard, Network, PencilRuler, GraduationCap, History, Settings2, PanelLeftClose, PanelLeftOpen, Database, ChevronRight, Plus, Code2, Layers3, Menu, X, Loader2 } from 'lucide-react';
 import { api, post, APIError, type DashboardData, type User } from '@/lib/api';
 import { Button } from './ui/button';
 const DatabaseMap = dynamic(() => import('./database-map'), { ssr: false, loading: () => <div className="editor-loading">Loading database map…</div> });
@@ -24,6 +24,24 @@ import { ConnectionProvider, DatabaseSelector, useConnection } from './connectio
 export default function QueryMind({ module }: { module: string }) {
   const [user, setUser] = useState<User | null>(); const [collapsed, setCollapsed] = useState(false); const [mobile, setMobile] = useState(false); const [authError, setAuthError] = useState('');
   const [highlight, setHighlight] = useState<{ tables: string[]; columns: string[] }>({ tables: [], columns: [] });
+  const menuTrigger = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!mobile) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    menu.current?.querySelector<HTMLButtonElement>('.mobile-close')?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { event.preventDefault(); setMobile(false); }
+      if (event.key !== 'Tab') return;
+      const items = Array.from(menu.current?.querySelectorAll<HTMLElement>('a, button') || []).filter(item => item.getClientRects().length > 0);
+      const first = items[0], last = items.at(-1);
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+      if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => { document.body.style.overflow = previous; document.removeEventListener('keydown', onKey); menuTrigger.current?.focus(); };
+  }, [mobile]);
   const router = useRouter();
   const [authVersion, setAuthVersion] = useState(0);
   useEffect(() => {
@@ -44,17 +62,22 @@ export default function QueryMind({ module }: { module: string }) {
   return <ConnectionProvider userId={user.id}>
     <div className={`app-shell ${collapsed ? 'collapsed' : ''} ${mobile ? 'mobile-open' : ''}`}>
       <a href="#main" className="skip-link">Skip to content</a>
-      <button className="sidebar-backdrop" aria-label="Close navigation" onClick={() => setMobile(false)} />
-      <aside className="sidebar">
+      <button className="sidebar-backdrop" aria-label="Dismiss navigation" onClick={() => setMobile(false)} />
+      <aside className="sidebar" ref={menu} aria-label="Workspace navigation">
+        <button className="icon-button mobile-close" aria-label="Close navigation" onClick={() => setMobile(false)}><X size={20} /></button>
         <Link href="/" className="brand"><span className="brand-mark"><Layers3 size={22} /></span><span>Query<span className="brand-light">Mind</span></span></Link>
         <span className="nav-label">WORKSPACE</span>
         <nav aria-label="Main navigation">{navigation.map((n) => <Link key={n.key} href={href(n.key)} aria-current={module === n.key ? 'page' : undefined} title={collapsed ? n.label : undefined} className={`${module === n.key ? 'active' : ''} ${n.key === 'history' ? 'nav-divider' : ''}`} onClick={() => setMobile(false)}><n.icon size={19} /><span>{n.label}</span></Link>)}</nav>
         <div className="sidebar-bottom"><ConnectionIndicator /><button className="profile" onClick={() => router.push('/settings')}><span className="avatar">{user.name.slice(0, 1).toUpperCase()}</span><span><strong>{user.name}</strong><small>Personal account</small></span><Settings2 size={16} /></button></div>
       </aside>
       <div className="main-shell">
-        <header className="topbar"><div className="actions"><button className="icon-button desktop-toggle" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={() => setCollapsed(!collapsed)}>{collapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}</button><button className="icon-button mobile-toggle" aria-label="Open navigation" onClick={() => setMobile(true)}><Menu size={20} /></button><span className="breadcrumb">Workspace <ChevronRight size={13} /> <strong>{navigation.find(n => n.key === module)?.label}</strong></span></div><div className="topbar-right"><ThemeToggle /><DatabaseSelector /><Button asChild variant="outline" size="sm"><Link href="/assistant"><Plus size={15} />New query</Link></Button></div></header>
+        <header className="topbar"><div className="actions"><button className="icon-button desktop-toggle" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={() => setCollapsed(!collapsed)}>{collapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}</button><button ref={menuTrigger} className="icon-button mobile-toggle" aria-label="Open navigation" aria-expanded={mobile} onClick={() => setMobile(true)}><Menu size={20} /></button><span className="breadcrumb"><span className="breadcrumb-root">Workspace <ChevronRight size={13} /></span><strong>{navigation.find(n => n.key === module)?.label}</strong></span></div><div className="topbar-right"><ThemeToggle /><DatabaseSelector /><Button asChild variant="outline" size="sm"><Link href="/assistant" className="new-query" aria-label="New query"><Plus size={15} /><span>New query</span></Link></Button></div></header>
         <main id="main"><Notice text={authError} error />{module === 'dashboard' && <Dashboard user={user} />}{module === 'assistant' && <Assistant />}{module === 'map' && <DatabaseMap highlighted={highlight.tables} highlightedColumns={highlight.columns} />}{module === 'designer' && <Designer />}{module === 'practice' && <Practice key={user.id} userId={user.id} />}{module === 'study' && <Study key={user.id} userId={user.id} />}{module === 'history' && <QueryHistory />}{module === 'settings' && <Settings user={user} logout={logout} />}</main>
       </div>
+      <nav className="mobile-nav" aria-label="Quick navigation">{[
+        { key: 'dashboard', label: 'Home', icon: LayoutDashboard }, { key: 'assistant', label: 'SQL', icon: Code2 },
+        { key: 'practice', label: 'Practice', icon: GraduationCap }, { key: 'study', label: 'Study', icon: BookOpen },
+      ].map(item => <Link key={item.key} href={href(item.key)} aria-current={module === item.key ? 'page' : undefined} onClick={() => setMobile(false)}><item.icon size={20} /><span>{item.label}</span></Link>)}</nav>
     </div>
   </ConnectionProvider>;
 }

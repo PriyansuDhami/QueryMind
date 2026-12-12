@@ -40,8 +40,8 @@ test('registration, approved SQL, schema map, migration draft, practice and hist
   expect((await download).suggestedFilename()).toBe('querymind-results.csv');
   await page.screenshot({ path: '../docs/screenshots/assistant.png', fullPage: true });
   await page.getByRole('button', { name: 'Highlight schema', exact: true }).click();
-  await expect(page.locator('.schema-node')).toHaveCount(4);
-  await expect(page.locator('.schema-node.highlighted')).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: 'Choose your database', exact: true })).toBeVisible();
+  await expect(page.locator('.schema-node')).toHaveCount(0);
   await page.screenshot({ path: '../docs/screenshots/map.png', fullPage: true });
   await page.getByRole('link', { name: 'Table Designer', exact: true }).click();
   await page.getByRole('textbox', { name: 'Table name', exact: true }).fill('qa_notes');
