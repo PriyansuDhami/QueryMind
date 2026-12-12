@@ -17,3 +17,14 @@ Live verification on 12 December 2026 covered seven browser scenarios on the Ver
 The demo uses a separate Docker data volume. Its temporary API tunnel and Docker must remain running for online features; restarting the tunnel requires updating the Vercel API destination and rebuilding.
 
 Current screenshots are in [screenshots](screenshots/), including the [desktop dashboard](screenshots/dashboard-overview-desktop.png), [mobile dashboard](screenshots/dashboard-overview-mobile.png), and [SQL workspace](screenshots/assistant-conversation.png).
+
+
+## Light and dark themes
+
+The toolbar and sign-in screen include an accessible theme switch. Settings includes an Appearance control. Dark remains the default; the choice is saved in browser storage, applied before the first paint, and synchronized between tabs. Shared semantic colors cover cards, forms, statuses, study notes, charts, the React Flow map, and Monaco. Switching themes preserves the SQL draft.
+
+Settings now keeps account details, appearance, and functional database controls. Service/model/Redis diagnostics, environment configuration, session implementation details, and repeated toolbar/map text have been removed from the normal interface. Health endpoints, backend integrations, and SQL approval remain available.
+
+Verification: TypeScript and production build passed. Both new theme browser checks and the existing desktop/mobile workspace journeys passed against the isolated Docker API (four scenarios). Checks include persistence, tab synchronization, keyboard switching, light Monaco/map styling, SQL draft preservation, navigation, execution, grading and sign-out. An earlier run against the local Windows bind-mounted API hit data-file errors; isolated-volume checks passed. The Windows installer passed its actual read-only prerequisite check and mocked checks for initial configuration, safe reruns, readiness failure, and occupied ports. Installation on a fresh Windows PC has not been exercised.
+
+Both theme scenarios also passed on the updated Vercel deployment. The first desktop attempt stalled while fetching the editor chunk; the rerun passed without an application change.

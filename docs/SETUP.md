@@ -2,6 +2,16 @@
 
 See [Docker Ollama](DOCKER_OLLAMA.md) for the local model configuration.
 
+## Windows first-run setup
+
+Download or clone the complete project, extract it to a writable folder, and double-click `Start QueryMind.cmd`. The launcher checks Docker Desktop and installs it using WinGet if missing. It then starts Linux containers, generates random local credentials without overwriting an existing `.env`, builds the app, runs migrations, initializes the sample database, downloads the SQL and embedding models, and verifies readiness before opening http://localhost:3000. Python, Node, MySQL, Redis, Qdrant, and Ollama run inside Docker; separate host installations are unnecessary.
+
+Internet access is needed for the initial installation, images, packages, and model downloads. Windows may require administrator approval, virtualization/WSL setup, Docker's first-run prompts, or a restart. The launcher reports these steps and can be rerun afterward. It does not bypass Windows prompts, restart the PC, or change a remote Docker context.
+
+Subsequent launches reuse configuration, accounts, Docker volumes, and downloaded models. Setup uses the dedicated `querymind-desktop` Compose project and stops if another installation occupies ports 3000 or 8000. It never stops another app or replaces the existing development installation. This creates a fresh local installation on the new PC; existing accounts, notes, and external database credentials are not copied automatically. External databases still require their owner's connection credentials and network access.
+
+For a read-only prerequisite check, run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-windows.ps1 -CheckOnly`. Use `-NoBrowser` for unattended setup. The execution-policy override applies to that PowerShell process only. To stop this installation while keeping its data, run `docker compose -p querymind-desktop down` from the project folder. Start Docker Desktop on future boots and run the launcher again.
+
 ## Quick start: Docker
 
 Install Docker with Compose v2 and allocate enough memory/disk for MySQL, Qdrant, the Node build and local models. CPU inference works; a persistent GPU host can improve model latency. Model downloads require outbound network access.
@@ -50,7 +60,7 @@ ollama pull nomic-embed-text
 docker run --rm -p 127.0.0.1:6333:6333 qdrant/qdrant:v1.20.2
 ```
 
-Native Ollama normally listens on `http://localhost:11434`; the supplied Docker Ollama overlay uses `http://127.0.0.1:11435`. Qdrant uses `http://localhost:6333`. Set `OLLAMA_URL` to the service you started. Override server settings in `backend/.env`; never use a `NEXT_PUBLIC_` variable for these URLs or database credentials. Settings are read when the backend starts. Settings → Service connections checks the process and configured model presence.
+Native Ollama normally listens on `http://localhost:11434`; the supplied Docker Ollama overlay uses `http://127.0.0.1:11435`. Qdrant uses `http://localhost:6333`. Set `OLLAMA_URL` to the service you started. Override server settings in `backend/.env`; never use a `NEXT_PUBLIC_` variable for these URLs or database credentials. Settings are read when the backend starts. The backend `/api/health/ready` endpoint checks services and model presence; Settings shows account, appearance, and database controls.
 
 The SQLite practice sandbox accepts MySQL syntax and transpiles approved queries with SQLGlot. Engine-specific MySQL functions outside the allowlist or unsupported by SQLite produce explicit errors. String comparisons use SQLite semantics in practice. The connected Docker workspace uses MySQL 8.4; all 60 references also have an opt-in MySQL parity test.
 

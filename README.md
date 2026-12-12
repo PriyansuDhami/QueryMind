@@ -15,6 +15,8 @@ A database workspace for writing SQL, inspecting schemas, and learning DBMS conc
 
 ## Run locally
 
+On a new Windows PC, double-click **Start QueryMind.cmd**. It installs Docker Desktop if needed, prepares the database and models, and opens the app. Python and Node run inside Docker. Windows may require administrator approval, WSL setup, or a restart; rerun the launcher afterward. See [first-run setup](docs/SETUP.md#windows-first-run-setup).
+
 Requires Python 3.12+, Node 24, and npm. From the project root in PowerShell:
 
 ```powershell

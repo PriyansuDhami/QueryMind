@@ -1,11 +1,29 @@
 'use client';
-import { History, Database, ChevronRight, ShieldCheck, Check, LogOut, RefreshCw } from 'lucide-react';
-import Link from 'next/link';
-import { type Query, type Schema, type User } from '@/lib/api';
-import { useLoad, Notice, Heading } from '../shared';
+import { LogOut } from 'lucide-react';
+import { type User } from '@/lib/api';
+import { Heading } from '../shared';
 import { Button } from '../ui/button';
 import ConnectionManager from '../connection-manager';
+import { ThemeToggle, useTheme } from '../theme';
+
 export default function Settings({ user, logout }: { user: User; logout: () => void }) {
-  const { data, error, reload } = useLoad<any>('/health/ready');
-  return <><Heading title="Workspace settings">Manage your account, databases, and services.</Heading><Notice text={error} error /><div className="settings-grid"><ConnectionManager /><section className="panel settings-panel"><h2>Personal account</h2><div className="settings-profile"><span className="avatar large">{user.name.slice(0, 1)}</span><div><h3>{user.name}</h3><p>{user.email}</p></div></div><div className="setting-row"><div><strong>Session security</strong><p>HttpOnly session cookie with server-side revocation.</p></div><ShieldCheck size={20} className="success-text" /></div><Button variant="outline" onClick={logout}><LogOut size={15} />Sign out</Button></section><section className="panel settings-panel"><div className="section-heading"><h2>Service connections</h2><Button size="sm" variant="ghost" onClick={reload}><RefreshCw size={15} />Check</Button></div><p>Server-managed connections keep credentials outside your browser.</p>{data && Object.entries(data.services as Record<string, boolean>).map(([name, ok]) => <div className="setting-row" key={name}><span><Database size={17} />{{ollama: 'Query service', llama_model: 'Query model', embedding_model: 'Search model', generation_model: 'Query model', qdrant: 'Search service', database: 'Database'}[name] || name.replaceAll('_', ' ')}</span><span className={`badge ${ok ? 'green' : 'red'}`}>{ok ? 'Connected' : 'Unavailable'}</span></div>)}{data?.services.ollama === false && <div className="notice">The query helper is unavailable. You can still write SQL, explore schemas, and practice.</div>}</section><section className="panel settings-panel"><h2>Workspace configuration</h2>{data && [['Database', data.database_name], ['Engine', data.dialect.toUpperCase()], ['Environment', data.environment], ['Registration', data.registration_enabled ? 'Open on this installation' : 'Disabled']].map(([k, v]) => <div className="setting-row" key={k}><span>{k}</span><strong>{v}</strong></div>)}<p className="footnote">Connection changes are managed by the installation administrator.</p></section><section className="panel settings-panel privacy-panel"><h2>Execution and privacy</h2><p>Review SQL before running it. Query results are not automatically included in helper requests.</p><ul><li>SQL executes only after your explicit approval.</li><li>History, drafts, progress and retrieval are scoped to your account.</li><li>Database changes require a validated preview and explicit approval.</li></ul><Link href="/assistant">Open your SQL workspace <ChevronRight size={14} /></Link></section></div></>;
+  const { theme } = useTheme();
+  return <>
+    <Heading title="Workspace settings">Manage your account, appearance, and databases.</Heading>
+    <div className="settings-grid">
+      <section className="panel settings-panel">
+        <h2>Personal account</h2>
+        <div className="settings-profile">
+          <span className="avatar large">{user.name.slice(0, 1)}</span>
+          <div><h3>{user.name}</h3><p>{user.email}</p></div>
+        </div>
+        <Button variant="outline" onClick={logout}><LogOut size={15} />Sign out</Button>
+      </section>
+      <section className="panel settings-panel">
+        <h2>Appearance</h2>
+        <div className="setting-row"><span>{theme === 'dark' ? 'Dark' : 'Light'} theme</span><ThemeToggle /></div>
+      </section>
+      <ConnectionManager />
+    </div>
+  </>;
 }
