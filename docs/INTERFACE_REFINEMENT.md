@@ -12,4 +12,8 @@ TypeScript and the production build pass. All 20 browser checks passed against a
 
 The assistant browser helper now waits for the editor controls before choosing an editor mode, avoiding a hydration timing race on remote deployments. The standalone live-service verification script uses fresh HTTP connections around long model calls and never retries a possibly completed mutation.
 
+Live verification on 12 December 2026 covered seven browser scenarios on the Vercel demo: connection switching and SQL permissions, approved real-model SQL generation, study navigation, mobile study layout, private optional notes, notes failure recovery, and the complete workspace journey through practice grading and history. All passed. The workspace journey initially stalled during navigation to Practice Mode; its trace showed no application exception, and an isolated rerun passed. A subsequent deployment log scan found no server-error requests in the preceding ten minutes.
+
+The demo uses a separate Docker data volume. Its temporary API tunnel and Docker must remain running for online features; restarting the tunnel requires updating the Vercel API destination and rebuilding.
+
 Current screenshots are in [screenshots](screenshots/), including the [desktop dashboard](screenshots/dashboard-overview-desktop.png), [mobile dashboard](screenshots/dashboard-overview-mobile.png), and [SQL workspace](screenshots/assistant-conversation.png).

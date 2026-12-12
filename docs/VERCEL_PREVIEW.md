@@ -22,6 +22,7 @@ The printed HTTPS `trycloudflare.com` origin is the API destination. The tunnel 
 - Vercel assigns a new project's first deployment to its Production target. Obtain approval before that first publish, even for this separate demo project; later deployments can use Preview.
 - Select `frontend` as the project root, Next.js as the framework, and Node 24.
 - Set server-only `API_INTERNAL_URL` to the tunnel's HTTPS origin for the build. Rebuild after it changes.
+- Maintain one `API_INTERNAL_URL` record covering Production and Preview. Update that record when the tunnel changes rather than adding overlapping records; a stale production-only duplicate can make the build select an expired hostname. Verify the effective production value before deploying.
 - Do not upload local `.env`, `.vercel` credentials, test traces, database files, or model weights.
 - After the deployment origin is assigned, set `PREVIEW_ORIGIN` to that exact origin and update `preview-api` with the same Compose files/profile. This configures CORS and same-origin mutation checks; avoid wildcard origins.
 
