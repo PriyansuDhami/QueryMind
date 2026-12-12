@@ -17,6 +17,7 @@ async function workspace(page: Page, name: string) {
 }
 
 async function edit(page: Page, sql: string) {
+  await expect(page.locator('.sql-editor .editor-label button')).toBeVisible();
   const toggle = page.getByRole('button', { name: 'Use plain text editor', exact: true });
   if (await toggle.isVisible()) await toggle.click();
   await page.getByRole('textbox', { name: 'SQL editor', exact: true }).fill(sql);

@@ -14,7 +14,9 @@ def main():
     parser.add_argument('--output', default='.tools/assistant-live-report.json')
     args = parser.parse_args()
     report = {'checks': [], 'dialect': 'sqlite', 'real_model': True}
-    with httpx.Client(base_url=args.api, timeout=600, headers={'X-QueryMind-Request': '1'}) as client:
+    # Long model calls can outlive a reverse proxy's HTTP keep-alive window.
+    # Use fresh connections for probes; never replay a possibly completed write.
+    with httpx.Client(base_url=args.api, timeout=600, limits=httpx.Limits(max_keepalive_connections=0), headers={'X-QueryMind-Request': '1'}) as client:
         def call(method, path, body=None):
             response = client.request(method, path, json=body)
             if not response.is_success:
