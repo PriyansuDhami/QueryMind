@@ -1,10 +1,20 @@
 export class APIError extends Error { constructor(message: string, public detail: any, public status: number) { super(message); } }
 export async function api<T = any>(path: string, options: RequestInit = {}): Promise<T> {
-  const response = await fetch(`/api${path}`, { ...options, credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-QueryMind-Request': '1', ...options.headers } });
-  const data = await response.json().catch(() => ({}));
+  const controller = new AbortController();
+  // Bound initial reads without automatically repeating mutations or approvals.
+  const timeout = !options.signal && (!options.method || options.method === 'GET') ? setTimeout(() => controller.abort(), 75000) : undefined;
+  let response: Response;
+  try {
+    response = await fetch(`/api${path}`, { ...options, signal: options.signal || controller.signal, credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-QueryMind-Request': '1', ...options.headers } });
+  } catch (error) {
+    if (controller.signal.aborted) throw new APIError('Connection timed out. Please try again.', null, 0);
+    throw error;
+  } finally { if (timeout) clearTimeout(timeout); }
+  const data = await response.json().catch(() => undefined);
+  if (data === undefined) throw new APIError('The server returned an unexpected response. Please try again.', null, response.status);
   if (!response.ok) {
-    const detail = typeof data.detail === 'string' ? data.detail : Array.isArray(data.detail) ? data.detail.map((x: { msg: string }) => x.msg).join('; ') : data.detail?.message ? data.detail.message + (data.detail.database_error ? '\n' + data.detail.database_error : '') : 'Request failed. Please try again.';
-    throw new APIError(detail, data.detail, response.status);
+    const detail = typeof data?.detail === 'string' ? data.detail : Array.isArray(data?.detail) ? data.detail.map((x: { msg: string }) => x.msg).join('; ') : data?.detail?.message ? data.detail.message + (data.detail.database_error ? '\n' + data.detail.database_error : '') : 'Request failed. Please try again.';
+    throw new APIError(detail, data?.detail, response.status);
   }
   return data as T;
 }

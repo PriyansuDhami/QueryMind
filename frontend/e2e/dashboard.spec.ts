@@ -23,6 +23,56 @@ test('temporary session errors show a retry instead of a sign-in form', async ({
   await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible();
 });
 
+test('restricted browser storage does not block opening or switching databases', async ({ page, context }) => {
+  const created = await context.request.post('/api/connections', { headers: { 'X-QueryMind-Request': '1' }, data: { name: 'Restricted-storage database' } });
+  expect(created.status()).toBe(201);
+  const database = await created.json();
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => {
+    for (const storage of ['localStorage', 'sessionStorage']) Object.defineProperty(window, storage, { get() { throw new DOMException('Storage access blocked', 'SecurityError'); } });
+  });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Active database' }).selectOption(database.id);
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'SQL Workspace', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'SQL Workspace', exact: true })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Active database' })).toHaveValue(database.id);
+  expect(errors).toEqual([]);
+});
+
+test('malformed optional highlights cannot crash a returning visit', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => sessionStorage.setItem('qm-highlight', '{invalid-json'));
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('a non-JSON startup response shows recovery and a retry opens the account', async ({ page }) => {
+  let unavailable = true;
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route('**/api/auth/me', route => unavailable ? route.fulfill({ status: 200, contentType: 'text/html', body: '<html>Starting service</html>' }) : route.continue());
+  await page.goto('/');
+  await expect(page.getByRole('alert').filter({ hasText: 'unexpected response' })).toBeVisible();
+  unavailable = false;
+  await page.getByRole('button', { name: 'Retry session check' }).click();
+  await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('an unavailable connection list can recover without reloading or signing in again', async ({ page }) => {
+  let unavailable = true;
+  await page.route('**/api/connections', route => unavailable ? route.fulfill({ status: 503, json: { detail: 'Temporarily unavailable.' } }) : route.continue());
+  await page.goto('/');
+  await expect(page.getByRole('alert').filter({ hasText: 'Database connections could not be loaded.' })).toBeVisible();
+  unavailable = false;
+  await page.getByRole('button', { name: 'Retry connections' }).click();
+  await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible();
+});
+
 test('loading waits for actual dashboard data without displaying empty or zero activity', async ({ page }) => {
   let release!: () => void;
   const gate = new Promise<void>(resolve => { release = resolve; });

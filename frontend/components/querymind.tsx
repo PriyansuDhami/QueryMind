@@ -47,13 +47,23 @@ export default function QueryMind({ module }: { module: string }) {
   useEffect(() => {
     let active = true;
     setAuthError('');
-    api<User>('/auth/me').then(value => { if (active) setUser(value); }).catch(error => {
+    api<User>('/auth/me').then(value => {
+      if (!active) return;
+      if (!value || typeof value.id !== 'string' || typeof value.name !== 'string') throw new Error('Your account could not be loaded. Please try again.');
+      setUser(value);
+    }).catch(error => {
       if (!active) return;
       if (error instanceof APIError && error.status === 401) setUser(null);
       else setAuthError(error.message);
     });
-    const stored = sessionStorage.getItem('qm-highlight');
-    if (stored) { setHighlight(JSON.parse(stored)); sessionStorage.removeItem('qm-highlight'); }
+    try {
+      const stored = sessionStorage.getItem('qm-highlight');
+      if (stored) {
+        sessionStorage.removeItem('qm-highlight');
+        const value = JSON.parse(stored);
+        if (value && Array.isArray(value.tables) && value.tables.every((item: unknown) => typeof item === 'string') && Array.isArray(value.columns) && value.columns.every((item: unknown) => typeof item === 'string')) setHighlight(value);
+      }
+    } catch { /* Optional cached highlights must never prevent the app opening. */ }
     return () => { active = false; };
   }, [module, authVersion]);
   async function logout() { try { await post('/auth/logout'); setUser(null); router.push('/'); } catch (e) { setAuthError((e as Error).message); } }
