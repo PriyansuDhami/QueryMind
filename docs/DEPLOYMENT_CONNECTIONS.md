@@ -1,77 +1,85 @@
 # QueryMind deployment connections
 
-Last verified: 16 December 2026 (India time).
+Verified 16 December 2026 (India time).
 
-The frontend is deployed on Vercel. The move to Render is in preparation; the Render workspace is empty and no Neon database project has been created yet. A diagram arrow marked **planned** describes a connection that still needs implementation and verification.
-
-## Deployment target
+[Open QueryMind](https://querymind-preview.vercel.app) ·
+[API health](https://querymind-api-fjjc.onrender.com/api/health/live) ·
+[Verified CI run](https://github.com/PriyansuDhami/QueryMind/actions/runs/49744194822)
 
 ```mermaid
 flowchart TD
     Developer[Developer] -->|Push source| GitHub[Private GitHub repository]
-    GitHub --> Tests[GitHub Actions tests]
-    Tests -->|Existing frontend deployment workflow| Vercel[Vercel frontend]
-    Tests -.->|Planned backend deployment| Render[Render Docker API]
+    GitHub --> Tests[GitHub Actions backend and browser tests]
+    Tests -->|Build, deploy and verify| Vercel[Vercel frontend]
+    GitHub -->|Backend changes: automatic Docker build| Render[Render Free API]
     Browser[User browser] -->|HTTPS| Vercel
-    Vercel -.->|Planned API_INTERNAL_URL routing| Render
-    Render -.->|Planned application database connection| Neon[Neon PostgreSQL]
-    Render -.->|Storage implementation pending| Workspaces[Durable personal databases]
-    Render -.->|Hosting pending| Redis[Redis rate limiter]
-    Render -.->|Hosting pending| Qdrant[Qdrant retrieval and documents]
-    Render -.->|Hosting pending| Ollama[Ollama models]
-    Monitor[External health monitor] -.->|Planned GET health check| Render
+    Vercel -->|Same-origin API proxy| Render
+    Render --> Metadata[Neon application database]
+    Render --> Workspaces[Neon personal workspace database]
+    Render --> Redis[Render Free Key Value: rate limiting]
+    Render --> MCP[Existing MCP subprocess]
+    Render -.->|External hosting pending| Qdrant[Qdrant retrieval]
+    Render -.->|External hosting pending| Ollama[Ollama models]
+    Monitor[UptimeRobot: activation requested] -.->|Five-minute liveness check after activation| Render
 ```
 
-The browser continues using same-origin `/api/*` routes. Vercel forwards these to the server-only `API_INTERNAL_URL`; database credentials never belong in browser environment variables. CORS must include the exact frontend origin and cookies remain secure.
+## Verified deployment
 
-## Verified status
+| Component | Status |
+| --- | --- |
+| GitHub | Private `PriyansuDhami/QueryMind`; implementation pushed |
+| CI | Backend, browser and Vercel deployment jobs passed |
+| Vercel | Live frontend; production/preview API setting points to Render |
+| Render | Free Docker web service, Singapore; public HTTPS liveness verified |
+| Neon | Free QueryMind project; separate metadata and personal workspace databases |
+| Personal workspaces | PostgreSQL schemas with separate reader/writer roles; isolation tested |
+| Redis-compatible cache | Free Render Key Value, Singapore; private network access only |
+| Persistence | Public API note, account and personal table survived a Render redeployment |
+| Monitoring | Request submitted using the authorised account email; owner activation still required |
+| AI services | Existing integrations retained; external Ollama/Qdrant hosting not configured |
 
-| Component | Status | What remains |
-| --- | --- | --- |
-| GitHub | Private `PriyansuDhami/QueryMind` repository | Publish reviewed implementation changes as they become ready |
-| GitHub Actions | Existing backend/browser checks and Vercel deployment workflow | Backend deployment integration and an actual end-to-end deployment run |
-| Vercel | Existing frontend at `https://querymind-preview.vercel.app` | Switch its API origin only after a new backend passes verification; current API availability has not been reverified for this report |
-| Render | Official CLI authenticated; user selected `My Workspace`; service listing is empty | Deployable configuration, dependencies and durable storage |
-| Neon account | Connected; organisation verified on Free; official CLI sign-in completed | Create a separate QueryMind project and test migrations on an isolated branch |
-| Application data | Existing local installation remains in place | Durable cloud accounts, notes, progress, history and connection metadata |
-| Personal workspaces | Existing backend uses individual SQLite files | Implement and verify persistence outside Render Free's disposable filesystem |
-| Redis / Qdrant / Ollama | Existing Docker configuration retained | Reachable cloud service URLs, private credentials and runtime checks |
-| Health monitoring | Lightweight checker prepared locally; four tests passed | Publish the checker and configure an external monitor after the backend is ready |
+The browser uses `/api/*` on Vercel. Vercel forwards those routes to the
+server-only `API_INTERNAL_URL`. Database credentials and the encryption key are
+stored outside Git and are never returned to the browser.
 
-Render account access and Neon account access do not mean that a backend or database has been deployed. Periodic health requests do not preserve local files. No paid plan or disposable user-data installation has been selected.
+This is a fresh cloud installation. Existing PC accounts, notes and databases
+were not migrated or deleted. New cloud personal tables live in Neon rather
+than Render's temporary filesystem. The read-only synthetic Commerce sample
+is rebuilt when needed; it contains no user data.
 
-## Current local architecture
+## Deployment automation
 
-```mermaid
-flowchart LR
-    Web[Next.js frontend] --> API[FastAPI backend]
-    API --> AppDB[Application database]
-    API --> Personal[Personal SQLite workspaces]
-    API --> Redis[Redis]
-    API --> Qdrant[Qdrant]
-    API --> Ollama[Ollama]
-    API --> MCP[MCP subprocess]
-```
+Pushing changes under `backend/**` triggers Render's Docker build automatically.
+GitHub Actions separately runs backend/browser tests and deploys the frontend
+after those tests pass. The frontend job verifies the configured API before
+publication and checks the live proxy afterward. These are independent
+deployment paths; a frontend CI pass does not certify a newer Render build or
+the model services. Render keeps its previous deployment until a replacement
+passes its health check.
 
-The application database holds authentication, notes, progress, history and connection metadata. Personal database files hold the tables users create. Qdrant stores retrieval/documentation data; Ollama supplies generation and embedding models. All persistent data locations must survive restart and redeployment before the cloud installation is ready for real users.
+## Verification performed
+
+- 183 backend tests passed; 65 optional integration tests skipped.
+- Frontend type check and production build passed; browser CI passed.
+- Migrations tested on an isolated Neon branch before the main installation.
+- Live workspace tests covered CREATE, INSERT and SELECT, reader write denial,
+  cross-workspace isolation, scoped schema mapping and saved notes.
+- Public Render tests created a synthetic account, saved a note and a table,
+  redeployed the container, then logged in and read the same data again.
+- Vercel's deployed frontend and same-origin API health checks passed in CI.
+
+Liveness checks do not query Neon or invoke models. UptimeRobot's request is
+pending until the owner confirms the email. Free monitoring does not guarantee
+continuous uptime: Render may restart or suspend services at its free limits.
+Neon also has free storage/compute limits. No paid service was selected.
 
 ## Agent tooling
 
-The Neon skills and connected Neon tools are already supplied by the installed Neon integration. Project-local `neon skills status` reported no separately installed skill copies; the official setup reference says to reuse an already accessible skill, so no duplicate skill copies were installed.
+The existing Neon skills and account integrations were reused. The repository's
+[Codex configuration](../.codex/config.toml) registers the official Neon MCP URL
+with OAuth and contains no password. Global Codex configuration and existing
+environment files were preserved. CLI authentication, connection credentials,
+and the persistent cloud encryption key remain in ignored `.tools` files and
+provider environment settings; never commit them.
 
-The repository's [Codex configuration](../.codex/config.toml) registers `https://mcp.neon.tech/mcp` using OAuth and contains no key or password. Codex's standalone `mcp` management command reads global registrations; the new project registration was validated through an explicit configuration override. Reopen the project in a new Codex session to load the project configuration; sign in if that MCP client requests its own OAuth authorization. The already connected integration remains available in this chat.
-
-Existing global Codex configuration, environment files and Neon CLI credentials were preserved. The fetched skill, setup reference and preservation hashes are kept locally under ignored `.tools/neon-setup`. Credentials under `.tools/neon-auth` and `.tools/render-auth` must never be committed.
-
-## Verification before frontend cutover
-
-1. Run application migrations against a separate database branch using a direct connection. Use a pooled connection for normal application traffic where compatible.
-2. Verify login, private notes, practice progress, personal table creation, database map and SQL exports.
-3. Verify the real model/retrieval/MCP paths using the configured services.
-4. Restart and redeploy the candidate, then verify that saved user data remains. Test backup restoration separately.
-5. Verify trusted public HTTPS and authenticated dependency readiness, then update Vercel and test its same-origin API route.
-6. Enable external monitoring and backend deployment automation only after the preceding checks pass.
-
-The local migration preparation currently passes 175 backend tests, with 65 optional integration tests skipped. This is not evidence of a successful live Neon migration, a Render deployment, or cloud durability.
-
-See [architecture](ARCHITECTURE.md), [setup](SETUP.md) and [verification](VERIFICATION.md) for the existing implementation.
+See [Render configuration](RENDER_DEPLOYMENT.md) for settings and limitations.

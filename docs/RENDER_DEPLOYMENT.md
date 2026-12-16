@@ -17,7 +17,9 @@ flowchart LR
 
 ## Storage and configuration
 
-- `APP_DATABASE_URL`: application database, using `postgresql+psycopg://` and TLS.
+- `APP_DATABASE_URL`: direct application database, using `postgresql+psycopg://`
+  and TLS. The existing driver supplies timeout startup options that Neon's
+  pooled endpoint rejects; keep this connection direct.
 - `MIGRATION_DATABASE_URL`: direct application connection for Alembic.
 - `WORKSPACE_PROVIDER=postgres`: cloud-managed personal workspaces.
 - `WORKSPACE_ADMIN_DATABASE_URL`: direct TLS connection to a separate database.

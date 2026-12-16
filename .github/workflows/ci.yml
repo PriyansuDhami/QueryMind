@@ -130,6 +130,6 @@ jobs:
           node --input-type=module - <<'NODE'
           import { appendFileSync } from 'node:fs';
           const result = process.env.DEPLOYMENT_RESULT;
-          const text = `## Deployment connections\n\nCommit: ${process.env.GITHUB_SHA}\n\nFrontend deployment: **${result}**\n\n[Open QueryMind](https://querymind-preview.vercel.app) · [Connection diagram](https://github.com/PriyansuDhami/QueryMind/blob/main/docs/DEPLOYMENT_CONNECTIONS.md)\n\nThe configured backend must pass its health check before publication. Render migration remains pending. If the backend is unavailable, restore its persistent services and HTTPS address before rerunning deployment.\n`;
+          const text = `## Deployment connections\n\nCommit: ${process.env.GITHUB_SHA}\n\nFrontend deployment: **${result}**\n\n[Open QueryMind](https://querymind-preview.vercel.app) · [Render API health](https://querymind-api-fjjc.onrender.com/api/health/live) · [Connection diagram](https://github.com/PriyansuDhami/QueryMind/blob/main/docs/DEPLOYMENT_CONNECTIONS.md)\n\nVercel proxies API requests to the Render Docker service. Application data and personal workspaces persist in Neon; Render Key Value provides rate limiting. Render automatically deploys backend changes independently of this frontend job. The configured backend must pass its health check before frontend publication. AI model and retrieval hosting remain pending.\n`;
           appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
           NODE
