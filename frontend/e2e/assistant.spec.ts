@@ -10,7 +10,7 @@ async function register(page: Page) {
 }
 
 async function workspace(page: Page, name: string) {
-  await page.getByLabel('New SQLite workspace').fill(name);
+  await page.getByLabel('New database workspace').fill(name);
   await page.getByRole('button', { name: 'Create workspace', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: `Created ${name}` })).toBeVisible();
   await page.getByRole('combobox', { name: 'Active database' }).selectOption({ label: `${name} · sqlite` });

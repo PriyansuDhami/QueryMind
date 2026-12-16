@@ -10,7 +10,8 @@ from .fixtures import populate
 
 
 def seed_local():
-    if settings.query_database_url.startswith('sqlite') and settings.environment == 'development':
+    # Only synthetic, shared, read-only sample data may be rebuilt on ephemeral hosts.
+    if settings.query_database_url.startswith('sqlite') and (settings.environment == 'development' or settings.bootstrap_sample_database):
         path = Path(make_url(settings.query_database_url).database).resolve()
         if not path.exists():
             path.parent.mkdir(exist_ok=True, parents=True)

@@ -30,6 +30,11 @@ log = logging.getLogger('querymind')
 
 @asynccontextmanager
 async def lifespan(app):
+    if settings.workspace_provider not in {'sqlite', 'postgres'}:
+        raise RuntimeError('Unsupported workspace provider.')
+    if settings.workspace_provider == 'postgres':
+        from .postgres_workspaces import administration_url
+        administration_url()
     if settings.environment == 'production':
         if not settings.cookie_secure or not settings.redis_url:
             raise RuntimeError('Production requires secure cookies and Redis rate limiting.')
@@ -37,6 +42,8 @@ async def lifespan(app):
             raise RuntimeError('Use a separately managed application database in production; query workspaces remain independently configured.')
         if not settings.connection_encryption_key:
             raise RuntimeError('Production requires a persistent CONNECTION_ENCRYPTION_KEY for the credential vault.')
+        if settings.bootstrap_sample_database:
+            seed_local()
     else:
         from .bootstrap import initialize
         initialize()

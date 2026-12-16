@@ -26,6 +26,9 @@ class Settings(BaseSettings):
     registration_enabled: bool = True
     connection_encryption_key: str = ''
     workspace_directory: str = './data/workspaces'
+    workspace_provider: str = 'sqlite'
+    workspace_admin_database_url: str = ''
+    bootstrap_sample_database: bool = False
     approval_seconds: int = 300
     max_affected_rows: int = 1000
     api_requests_per_minute: int = 120

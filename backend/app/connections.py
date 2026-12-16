@@ -74,7 +74,7 @@ def resolve(db, user_id, database_id=None):
         url = 'sqlite:///' + managed_path(record.id).as_posix()
         config['read_url'] = url
         config['write_url'] = url
-    return DatabaseAccess(record.id, record.name, config['read_url'], config.get('write_url'), set(json.loads(record.permissions)), config['tables'], config['schemas'], config.get('managed', False))
+    return DatabaseAccess(record.id, record.name, config['read_url'], config.get('write_url'), set(json.loads(record.permissions)), config['tables'], config['schemas'], config.get('managed', False) or config.get('managed_postgres', False))
 
 
 def managed_path(database_id):
@@ -87,6 +87,11 @@ def managed_path(database_id):
 
 
 def create_sqlite(db, user_id, name):
+    if settings.workspace_provider == 'postgres':
+        from .postgres_workspaces import create_workspace
+        return create_workspace(db, user_id, name)
+    if settings.workspace_provider != 'sqlite':
+        raise ValueError('Unsupported workspace provider.')
     database_id = uid()
     path = managed_path(database_id)
     # Only a new file under the server-owned workspace directory can be created by HTTP.
@@ -101,7 +106,7 @@ def create_sqlite(db, user_id, name):
 
 
 def public_access(access):
-    return {'id': access.id, 'name': access.name, 'dialect': access.dialect, 'permissions': sorted(access.permissions), 'managed': access.managed, 'schemas': access.schemas, 'experimental': access.dialect == 'tsql', 'provisioning': 'personal SQLite' if access.managed else 'administrator configured'}
+    return {'id': access.id, 'name': access.name, 'dialect': access.dialect, 'permissions': sorted(access.permissions), 'managed': access.managed, 'schemas': access.schemas, 'experimental': access.dialect == 'tsql', 'provisioning': ('personal PostgreSQL' if access.dialect == 'postgres' else 'personal SQLite') if access.managed else 'administrator configured'}
 
 
 def provision(db, owner_id, name, read_url, write_url, tables, schemas, permissions):
