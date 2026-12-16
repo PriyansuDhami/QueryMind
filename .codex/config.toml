@@ -1,0 +1,3 @@
+# Project-local Neon access. Codex stores OAuth credentials outside this file.
+[mcp_servers.neon]
+url = "https://mcp.neon.tech/mcp"
