@@ -337,41 +337,13 @@ The backend currently does not trust forwarded client IP headers. Its production
 
 **Gate:** authenticated browser workflows and real model calls pass through Vercel. If they fail, restore the previous environment value and redeploy only if that previous backend is still online. Fresh-cloud accounts/data are separate from the old installation.
 
-## 10. Automatic future deployments
+## 10. Future backend deployment automation
 
-The prepared workflow keeps existing CI and Vercel deployment behavior while OCI is disabled. After all preceding gates pass:
+The active `.github/workflows/ci.yml` now has three jobs: backend checks, browser checks, and Vercel frontend deployment. OCI promotion was removed from this workflow because no OCI VM is deployed. Setting `OCI_DEPLOY_ENABLED` alone does not activate backend deployment.
 
-1. Under GitHub repository Settings > Secrets and variables > Actions > **Variables**, set `OCI_API_URL` to the verified HTTPS origin, then `OCI_DEPLOY_ENABLED` to `true`. These are non-secret configuration, not OCI credentials.
-2. Allow this trusted repository's Actions workflow to update the `deploy/oci` branch. Existing rulesets may need a narrow exception for that deployment branch. Do not weaken protection for `main`.
-3. Install the deployment timer below. It uses the VM's read-only repository key. GitHub needs neither a VM private SSH key nor an OCI API key. Do not run a privileged self-hosted Actions runner on the application VM.
+The optional VM deployment script and systemd timer remain reference infrastructure. Before enabling the timer, provide a separately reviewed workflow that promotes only tested commits to `deploy/oci` and verifies the public deployment revision. Do not let an unverified branch update trigger production changes. Infrastructure and migration changes require their documented review and backups.
 
-**Linux, as `ubuntu` — install root-owned deployment units and enable polling.** The timer checks the CI-approved branch about once a minute; it builds only when a new approved commit appears.
-
-```bash
-sudo install -m 0644 /srv/querymind/repo/infra/oci/querymind-deploy.service /etc/systemd/system/
-sudo install -m 0644 /srv/querymind/repo/infra/oci/querymind-deploy.timer /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now querymind-deploy.timer
-sudo systemctl list-timers querymind-deploy.timer
-```
-
-Push a small reviewed change to `main` or manually run the existing workflow on `main`. Tests must pass before CI promotes its exact commit to `deploy/oci`. The VM fetches that branch, builds the candidate while the old API runs, then briefly stops **only the API** to make consistent backups, migrate and replace it. CI verifies the published revision and public health before deploying the frontend. A deployment failure blocks the new frontend release.
-
-This single-VM procedure has a **brief maintenance window**, including backup time; it does not promise zero downtime. MySQL, models and other dependencies keep running. On API failure the script attempts to restore the previous API image without deleting or downgrading data. A failed deployment is a failure even if the old image recovers.
-
-Migration-file changes deliberately block automatic deployment after the first installation. Review backup/restore and compatibility, schedule maintenance, then use the full approved SHA with `--allow-migrations`. This flag permits schema changes and can make an older API incompatible; it is not a safe automatic rollback mechanism. Infrastructure, dependency-image, environment, proxy and deploy-script changes also require manual review/application. The timer does not automatically upgrade those services or its root-owned script.
-
-**Linux — inspect the deployment outcome.** These commands do not modify data.
-
-```bash
-sudo journalctl -u querymind-deploy.service -n 100 --no-pager
-cat /srv/querymind/state/active-revision
-curl --fail --silent --show-error https://YOUR_HOST.duckdns.org/deployment-status
-```
-
-The CI confirmation window is ten minutes. A slow first ARM build may exceed it even if the VM later succeeds. Inspect the journal and rerun verification for the same commit; do not assume a timeout means the VM did nothing. Never log environment files to debug CI. Keep private GitHub Actions usage inside its included allowance and disable paid overage for a zero-cost budget.
-
-**Gate:** a real test push is deployed to OCI at the expected SHA, then the frontend deploys and browser checks pass. Branch protection and actual GitHub permissions must be tested, not assumed from workflow syntax alone.
+Until that separate automation is implemented and tested on a real VM, use the manual deployment procedure in stage 7. Builds can occur while the old API runs, but replacement and consistent backups require a brief maintenance window. No zero-downtime or automatic cloud deployment is claimed.
 
 ## 11. Reboot, monitoring and recovery
 
