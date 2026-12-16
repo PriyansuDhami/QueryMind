@@ -79,6 +79,8 @@ The [temporary demo](https://querymind-preview.vercel.app) uses a separate sampl
 
 For Vercel, use `frontend` as the root and set the server-only `API_INTERNAL_URL` to an HTTPS backend. The existing backend needs persistent storage and separately running model/retrieval services; deployment configuration is in [Setup](docs/SETUP.md).
 
+For a fresh Docker backend on an Oracle Always Free VM, follow the staged [OCI deployment guide](docs/OCI_ALWAYS_FREE.md). It covers free-tier checks, SSH, HTTPS, persistent data, verification and optional GitHub deployment automation. Cloud provisioning and runtime verification are still pending.
+
 See [interface refinement](docs/INTERFACE_REFINEMENT.md), [architecture](docs/ARCHITECTURE.md), [SQL assistant behavior](docs/ASSISTANT.md), and [daily question scheduling](docs/DAILY_PRACTICE.md) for implementation details. SQL Server support remains experimental. Public production deployment has not been completed.
 
 ## Deployment connections

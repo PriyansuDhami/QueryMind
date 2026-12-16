@@ -1,0 +1,38 @@
+{
+    email {$ACME_EMAIL}
+    admin 127.0.0.1:2019
+    servers {
+        protocols h1 h2
+    }
+}
+
+{$API_HOST} {
+    encode zstd gzip
+    request_body {
+        max_size 1MB
+    }
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy no-referrer
+    }
+    handle /deployment-status {
+        root * /srv/querymind-public
+        rewrite * /release.json
+        header Cache-Control no-store
+        file_server
+    }
+    handle /api/* {
+        reverse_proxy 127.0.0.1:8100 {
+            transport http {
+                dial_timeout 5s
+                response_header_timeout 200s
+            }
+        }
+    }
+    handle / {
+        respond "QueryMind API" 200
+    }
+    handle {
+        respond "Not found" 404
+    }
+}

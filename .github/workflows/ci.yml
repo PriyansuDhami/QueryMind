@@ -1,6 +1,7 @@
 name: QueryMind CI/CD
 on:
   push:
+    branches-ignore: [deploy/oci]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -21,6 +22,12 @@ jobs:
         working-directory: backend
       - run: python scripts/configure.py
       - run: docker compose config --quiet
+      - name: Check OCI deployment configuration
+        run: |
+          python -m unittest discover -s scripts/oci/tests -v
+          bash -n scripts/oci/deploy.sh
+          python scripts/oci/configure.py --output /tmp/querymind-oci.env --api-host querymind-ci.duckdns.org --frontend-origin https://querymind-preview.vercel.app --acme-email ci@example.net
+          QM_RELEASE="$GITHUB_SHA" docker compose --env-file /tmp/querymind-oci.env -f infra/oci/compose.yml config --quiet
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -55,10 +62,54 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: browser-report, path: frontend/playwright-report }
+  oci_release:
+    name: Promote and verify the OCI backend
+    needs: [backend, browser]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && vars.OCI_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OCI_API_URL: ${{ vars.OCI_API_URL }}
+    steps:
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - name: Promote the tested commit and wait for the VM
+        run: |
+          node --input-type=module - <<'NODE'
+          const endpoint = new URL(process.env.OCI_API_URL || 'http://invalid');
+          if (endpoint.protocol !== 'https:' || endpoint.pathname !== '/' || endpoint.search || endpoint.hash || endpoint.port || endpoint.username || endpoint.password) throw new Error('Set OCI_API_URL to the verified public HTTPS API origin.');
+          const health = await fetch(new URL('/api/health/live', endpoint), { signal: AbortSignal.timeout(10000) });
+          if (!health.ok) throw new Error('The OCI backend must be reachable before promotion.');
+          const api = `https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/git`;
+          const headers = { Authorization: `Bearer ${process.env.GH_TOKEN}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' };
+          const current = await fetch(`${api}/ref/heads/deploy/oci`, { headers });
+          if (!current.ok && current.status !== 404) throw new Error(`Cannot inspect deployment branch (${current.status}).`);
+          const creation = current.status === 404;
+          const response = await fetch(creation ? `${api}/refs` : `${api}/refs/heads/deploy/oci`, { method: creation ? 'POST' : 'PATCH', headers, body: JSON.stringify(creation ? { ref: 'refs/heads/deploy/oci', sha: process.env.GITHUB_SHA } : { sha: process.env.GITHUB_SHA, force: false }) });
+          if (!response.ok) throw new Error(`Backend promotion failed (${response.status}); the deployment branch must remain a fast-forward from main.`);
+          const deadline = Date.now() + 10 * 60 * 1000;
+          while (Date.now() < deadline) {
+            try {
+              const status = await fetch(new URL('/deployment-status', endpoint), { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+              if (status.ok) {
+                const release = await status.json();
+                if (release.revision === process.env.GITHUB_SHA && release.status === 'ready') {
+                  const probe = await fetch(new URL('/api/health/live', endpoint), { signal: AbortSignal.timeout(8000) });
+                  if (probe.ok) { console.log('The tested backend revision is healthy on OCI.'); process.exit(0); }
+                }
+              }
+            } catch { /* VM deployment/restart can briefly make probes unavailable. */ }
+            await new Promise(resolve => setTimeout(resolve, 10000));
+          }
+          throw new Error('OCI did not confirm this revision. Inspect the VM deployment journal; frontend deployment is blocked.');
+          NODE
   deploy:
     name: Deploy frontend to Vercel
-    needs: [backend, browser]
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: [backend, browser, oci_release]
+    if: ${{ !cancelled() && needs.backend.result == 'success' && needs.browser.result == 'success' && (needs.oci_release.result == 'success' || needs.oci_release.result == 'skipped') && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -89,7 +140,7 @@ jobs:
           const origin = process.env.API_INTERNAL_URL;
           if (!origin || new URL(origin).protocol !== 'https:') throw new Error('Configure the production API_INTERNAL_URL in Vercel.');
           const response = await fetch(new URL('/api/health/live', origin), { signal: AbortSignal.timeout(30000) });
-          if (!response.ok) throw new Error(`Demo API health check failed (${response.status}). Keep its Docker services and tunnel running.`);
+          if (!response.ok) throw new Error(`API health check failed (${response.status}). Keep the configured backend online.`);
           console.log('Configured demo API is reachable.');
           NODE
       - name: Build production frontend

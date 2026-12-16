@@ -1,0 +1,16 @@
+[Unit]
+Description=Deploy the CI-approved QueryMind backend revision
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=querymind
+Group=querymind
+SupplementaryGroups=docker
+WorkingDirectory=/srv/querymind/repo
+Environment="GIT_SSH_COMMAND=ssh -i /home/querymind/.ssh/github-readonly -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+ExecStart=/opt/querymind/bin/deploy.sh
+TimeoutStartSec=20min
+UMask=0077

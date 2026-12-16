@@ -1,0 +1,42 @@
+QUERYMIND — PROJECT SUMMARY
+
+Try the demo: https://querymind-preview.vercel.app
+
+QueryMind is a database learning and SQL development platform for students
+and beginners. It brings study material, practical exercises, and database
+tools into one workspace, with light and dark themes.
+
+WHAT YOU CAN DO
+
+- Learn database fundamentals through 34 searchable study chapters covering
+  relational databases, SQL, joins, window functions, normalization,
+  transactions, ACID properties, indexes, security, GraphQL, and more.
+- Save optional private notes alongside the study material.
+- Practice SQL using sample data, hints, saved drafts, and test-case feedback.
+  A prepared question queue releases one daily exercise at midnight India time.
+- Write SQL, review it before execution, view results, and export CSV files.
+- Explore tables and relationships through an interactive database map.
+- Design table changes and save SQL drafts for review.
+- Review query history and track practice progress.
+- Use the optional SQL assistant to generate and explain queries. Execution
+  still requires your approval.
+
+GETTING STARTED
+
+1. Open the demo link in a browser. No installation is needed for visitors.
+2. Create a demo account, or sign in with an existing demo account.
+3. Start with Study Notes or Practice Mode. Try SQL Workspace when ready.
+
+Demo accounts are separate from accounts created on a local installation.
+The demo uses fictional sample data.
+
+AVAILABILITY
+
+The frontend is hosted on Vercel. The demo backend currently runs on the
+developer's computer through Docker and a temporary connection. Online
+features require that computer, Docker, and the connection to remain running.
+An unavailable demo does not require visitors to install Docker.
+
+For a separate local installation on a Windows PC, the project includes
+Start QueryMind.cmd to prepare Docker, dependencies, databases, and models.
+First-run Windows approval or a restart may be required.

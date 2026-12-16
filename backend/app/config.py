@@ -5,6 +5,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file='.env', extra='ignore')
     app_database_url: str = 'sqlite:///./data/app.db'
+    migration_database_url: str = ''
     query_database_url: str = 'sqlite:///./data/commerce.db'
     database_id: str = 'commerce'
     database_name: str = 'Commerce workspace'

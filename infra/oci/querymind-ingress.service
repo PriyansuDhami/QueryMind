@@ -1,0 +1,13 @@
+[Unit]
+Description=Allow QueryMind HTTP and HTTPS without replacing OCI firewall rules
+After=network-pre.target
+Before=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c '/usr/sbin/iptables -C INPUT -p tcp --dport 80 -j ACCEPT 2>/dev/null || /usr/sbin/iptables -I INPUT 1 -p tcp --dport 80 -j ACCEPT'
+ExecStart=/bin/sh -c '/usr/sbin/iptables -C INPUT -p tcp --dport 443 -j ACCEPT 2>/dev/null || /usr/sbin/iptables -I INPUT 1 -p tcp --dport 443 -j ACCEPT'
+
+[Install]
+WantedBy=multi-user.target

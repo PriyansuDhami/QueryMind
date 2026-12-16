@@ -1,5 +1,5 @@
 """Connection vault, conversations, approvals and operation diagnostics."""
-from alembic import op
+from alembic import context, op
 import sqlalchemy as sa
 
 revision = '0002'
@@ -9,6 +9,9 @@ depends_on = None
 
 
 def create_table(name, *columns):
+    if context.is_offline_mode():
+        op.create_table(name, *columns)
+        return
     inspector = sa.inspect(op.get_bind())
     if name not in inspector.get_table_names():
         op.create_table(name, *columns)
@@ -26,7 +29,7 @@ def create_table(name, *columns):
 
 
 def create_index(name, table, columns):
-    if name not in {i['name'] for i in sa.inspect(op.get_bind()).get_indexes(table)}:
+    if context.is_offline_mode() or name not in {i['name'] for i in sa.inspect(op.get_bind()).get_indexes(table)}:
         op.create_index(name, table, columns)
 
 

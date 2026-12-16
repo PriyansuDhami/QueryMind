@@ -1,0 +1,11 @@
+[Unit]
+Description=Check for a CI-approved QueryMind backend release
+
+[Timer]
+OnBootSec=90s
+OnUnitInactiveSec=60s
+Persistent=true
+Unit=querymind-deploy.service
+
+[Install]
+WantedBy=timers.target

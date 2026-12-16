@@ -1,0 +1,134 @@
+name: querymind-oci
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: '3' }
+
+x-api: &api
+  image: querymind-oci-backend:${QM_RELEASE:?Set the exact Git commit being deployed}
+  build: { context: ../../backend }
+  environment:
+    APP_DATABASE_URL: mysql+pymysql://qm_app:${APP_DB_PASSWORD:?Generate the server environment}@mysql:3306/querymind_app
+    QUERY_DATABASE_URL: mysql+pymysql://qm_reader:${QUERY_DB_PASSWORD:?Generate the server environment}@mysql:3306/commerce
+    WORKSPACE_DIRECTORY: /app/data/workspaces
+    CONNECTION_ENCRYPTION_KEY: ${CONNECTION_ENCRYPTION_KEY:?Generate the server environment}
+    ENVIRONMENT: production
+    COOKIE_SECURE: 'true'
+    CORS_ORIGINS: ${PUBLIC_ORIGIN:?Set the canonical Vercel origin}
+    REGISTRATION_ENABLED: ${REGISTRATION_ENABLED:-false}
+    REDIS_URL: redis://redis:6379/0
+    QDRANT_URL: http://qdrant:6333
+    OLLAMA_URL: http://ollama:11434
+    OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
+    EMBEDDING_MODEL: ${EMBEDDING_MODEL:-nomic-embed-text}
+  volumes:
+    - ${QM_DATA_DIR:?Set the persistent data directory}/application:/app/data
+  logging: *logging
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Generate the server environment}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Generate the server environment}
+      QUERY_DB_PASSWORD: ${QUERY_DB_PASSWORD:?Generate the server environment}
+    command: [--innodb-buffer-pool-size=256M, --max-connections=40, --performance-schema=OFF]
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ../mysql/01-init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, 'MYSQL_PWD="$$MYSQL_ROOT_PASSWORD" mysql -uroot -e "SELECT 1" >/dev/null 2>&1']
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+    mem_limit: 1536m
+    logging: *logging
+  redis:
+    image: redis:7-alpine
+    command: [redis-server, --appendonly, 'yes', --maxmemory, 128mb, --maxmemory-policy, noeviction]
+    volumes: [redis_data:/data]
+    healthcheck: { test: [CMD, redis-cli, ping], interval: 10s, timeout: 3s, retries: 10 }
+    restart: unless-stopped
+    mem_limit: 256m
+    logging: *logging
+  qdrant:
+    image: qdrant/qdrant:v1.20.2
+    volumes: [qdrant_data:/qdrant/storage]
+    healthcheck:
+      test: [CMD-SHELL, 'bash -c "echo > /dev/tcp/127.0.0.1/6333"']
+      interval: 10s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    mem_limit: 768m
+    logging: *logging
+  ollama:
+    image: ollama/ollama:0.40.16
+    environment:
+      OLLAMA_NUM_PARALLEL: '1'
+      OLLAMA_MAX_LOADED_MODELS: '2'
+    volumes: [ollama_data:/root/.ollama]
+    healthcheck: { test: [CMD, ollama, list], interval: 15s, timeout: 10s, retries: 20 }
+    restart: unless-stopped
+    mem_limit: 6g
+    logging: *logging
+  model-init:
+    profiles: [tools]
+    image: ollama/ollama:0.40.16
+    entrypoint: [/bin/sh, -c]
+    command: ['ollama pull "$${OLLAMA_MODEL}" && ollama pull "$${EMBEDDING_MODEL}"']
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-nomic-embed-text}
+    restart: 'no'
+    logging: *logging
+  migrate:
+    <<: *api
+    profiles: [tools]
+    command: [alembic, upgrade, head]
+    restart: 'no'
+  backend:
+    <<: *api
+    profiles: [app]
+    command: [uvicorn, 'app.main:app', --host, 0.0.0.0, --port, '8000', --workers, '1', --no-proxy-headers, --limit-concurrency, '32', --timeout-graceful-shutdown, '30']
+    ports: ['127.0.0.1:8100:8000']
+    healthcheck:
+      test: [CMD, python, -c, 'import urllib.request; urllib.request.urlopen("http://localhost:8000/api/health/live", timeout=3)']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+    mem_limit: 1g
+  proxy:
+    profiles: [app]
+    image: caddy:2-alpine
+    # Linux host networking makes OCI's host INPUT rules apply to public ports.
+    # Caddy reaches only the API's loopback publication; no data service is public.
+    network_mode: host
+    environment:
+      API_HOST: ${API_HOST:?Set a public DNS hostname}
+      ACME_EMAIL: ${ACME_EMAIL:?Set the certificate contact email}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${QM_PUBLIC_DIR:?Set the deployment status directory}:/srv/querymind-public:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    healthcheck:
+      test: [CMD-SHELL, 'wget -q -O /dev/null http://127.0.0.1:2019/config/']
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    mem_limit: 256m
+    logging: *logging
+
+volumes:
+  mysql_data:
+  redis_data:
+  qdrant_data:
+  ollama_data:
+  caddy_data:
+  caddy_config:
