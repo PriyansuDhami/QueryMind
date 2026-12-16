@@ -18,7 +18,7 @@ test('light theme persists and covers workspace, editor, map, practice, study an
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await expect(page.getByText('SQLITE · Connected')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Active database' }).getByRole('status')).toHaveText('Connected');
   mkdirSync('../.tools/theme-screenshots', { recursive: true });
   await page.screenshot({ path: '../.tools/theme-screenshots/dashboard-light.png', fullPage: true });
 

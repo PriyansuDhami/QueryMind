@@ -86,7 +86,7 @@ test('populated dashboard reflects real queries and practice progress on desktop
   await expect(statistics).toContainText(`${data.solved} / ${data.question_count}`);
   await expect(page.getByRole('link', { name: 'Open query: SQL workspace query', exact: true })).toHaveAttribute('href', `/assistant?query=${query.query_id}`);
   for (const [name, href] of [['SQL Workspace', '/assistant'], ['Schema Explorer', '/map'], ['Table Designer', '/designer'], ['SQL Practice', '/practice']]) {
-    const workspace = page.getByRole('region', { name: 'Workspace', exact: true });
+    const workspace = page.getByRole('region', { name: 'Tools', exact: true });
     await expect(workspace.getByRole('link', { name: new RegExp(`^${name}`) })).toHaveAttribute('href', href);
   }
   mkdirSync('../docs/screenshots', { recursive: true });

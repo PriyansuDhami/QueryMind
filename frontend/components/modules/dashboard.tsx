@@ -14,7 +14,6 @@ const tools = [
   { href: '/map', title: 'Schema Explorer', description: 'Your tables and relationships', icon: Network },
   { href: '/designer', title: 'Table Designer', description: 'Draft table changes', icon: PencilRuler },
   { href: '/practice', title: 'SQL Practice', description: 'Solve exercises', icon: GraduationCap },
-  { href: '/study', title: 'Study Notes', description: 'Learn DBMS', icon: BookOpen },
 ];
 
 export default function Dashboard({ user }: { user: User }) {
@@ -28,7 +27,6 @@ export default function Dashboard({ user }: { user: User }) {
   return (
     <div className={styles.dashboard}>
       <Heading title="Dashboard" action={<span className={styles.user}><span className={styles.userAvatar} aria-hidden="true">{user.name.slice(0, 1).toUpperCase()}</span><span>Signed in as <strong>{user.name}</strong></span></span>} />
-      {data && data.queries === 0 && data.solved === 0 && <section className={`panel ${styles.onboarding}`} aria-label="Getting started"><div><h2>Start learning</h2></div><div className={styles.onboardingActions}><Button asChild variant="outline"><Link href="/study">Read database basics</Link></Button><Button asChild variant="outline"><Link href="/practice?start=1">Start learning SQL</Link></Button></div></section>}
       {error && <Notice text={`Unable to load dashboard data. ${error}`} error />}
       <section className={`panel ${styles.connection}`} aria-labelledby="active-database-title" aria-busy={loading}>
         <div className={styles.connectionIdentity}>
@@ -55,8 +53,8 @@ export default function Dashboard({ user }: { user: User }) {
           {data && data.question_count > 0 && <progress className={styles.progress} value={data.solved} max={data.question_count} aria-label="Practice challenges solved" />}
         </Statistic>
       </section>
-      <section aria-labelledby="workspace-title">
-        <div className={styles.sectionHeading}><h2 id="workspace-title">Workspace</h2></div>
+      <section aria-labelledby="tools-title">
+        <div className={styles.sectionHeading}><h2 id="tools-title">Tools</h2><Link className={styles.studyLink} href="/study"><BookOpen size={15} aria-hidden="true" />Study Notes<ChevronRight size={14} aria-hidden="true" /></Link></div>
         <div className={styles.tools}>
           {tools.map(tool => (
             <Link href={tool.href} className={styles.tool} key={tool.href}>
@@ -66,6 +64,7 @@ export default function Dashboard({ user }: { user: User }) {
             </Link>
           ))}
         </div>
+        {data && data.queries === 0 && data.solved === 0 && <div className={styles.gettingStarted}><span>New to databases?</span><Link href="/study">Read database basics</Link><Link href="/practice?start=1">Start learning SQL</Link></div>}
       </section>
       <section className={`panel ${styles.recent}`} aria-labelledby="recent-queries-title" aria-busy={loading}>
         <div className={styles.sectionHeading}>

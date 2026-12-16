@@ -11,7 +11,7 @@ test('registration, approved SQL, schema map, migration draft, practice and hist
   await page.getByLabel('Password', { exact: true }).fill(randomBytes(18).toString('hex'));
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible();
-  await expect(page.getByText('SQLITE · Connected')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Active database' }).getByRole('status')).toHaveText('Connected');
   await expect(page.getByText('Signed in as')).toContainText('Asha');
   await expect(page.getByRole('heading', { name: 'No recent queries' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'SQL Workspace', exact: false }).first()).toBeVisible();
