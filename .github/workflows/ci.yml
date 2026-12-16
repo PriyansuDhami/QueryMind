@@ -1,108 +1,119 @@
-name: QueryMind CI/CD
-on:
-  push:
-  pull_request:
-  workflow_dispatch:
-permissions:
-  contents: read
-concurrency:
-  group: querymind-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-jobs:
-  backend:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: '3.12', cache: pip, cache-dependency-path: backend/requirements.txt }
-      - run: pip install -r backend/requirements.txt
-      - run: python -m pytest tests -q
-        working-directory: backend
-      - run: python scripts/configure.py
-      - run: docker compose config --quiet
-  browser:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: '3.12' }
-      - uses: actions/setup-node@v4
-        with: { node-version: '24', cache: npm, cache-dependency-path: frontend/package-lock.json }
-      - run: pip install -r backend/requirements.txt
-      - run: npm ci
-        working-directory: frontend
-      - run: npm run typecheck
-        working-directory: frontend
-      - run: npm run build
-        working-directory: frontend
-      - run: npx playwright install --with-deps chromium
-        working-directory: frontend
-      - name: Start services
-        run: |
-          cd backend
-          API_REQUESTS_PER_MINUTE=1000 AUTH_REQUESTS_PER_MINUTE=100 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/querymind-api.log 2>&1 &
-          cd ../frontend
-          npm run start > /tmp/querymind-web.log 2>&1 &
-          for attempt in $(seq 1 30); do
-            if curl -fsS http://localhost:3000 > /dev/null && curl -fsS http://localhost:8000/api/health/live > /dev/null; then exit 0; fi
-            sleep 2
-          done
-          exit 1
-      - run: npm run test:e2e
-        working-directory: frontend
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: browser-report, path: frontend/playwright-report }
-  deploy:
-    name: Deploy frontend to Vercel
-    needs: [backend, browser]
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: frontend
-    env:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: '24', cache: npm, cache-dependency-path: frontend/package-lock.json }
-      - name: Check deployment credentials
-        shell: bash
-        run: |
-          for name in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
-            if [ -z "${!name}" ]; then
-              echo "Missing GitHub Actions secret: $name"
-              exit 1
-            fi
-          done
-      - name: Pull production configuration
-        run: npx --yes vercel@69.0.0 pull --yes --environment=production --token="$VERCEL_TOKEN"
-      - name: Check configured demo API
-        run: |
-          node --env-file=.vercel/.env.production.local --input-type=module - <<'NODE'
-          const origin = process.env.API_INTERNAL_URL;
-          if (!origin || new URL(origin).protocol !== 'https:') throw new Error('Configure the production API_INTERNAL_URL in Vercel.');
-          const response = await fetch(new URL('/api/health/live', origin), { signal: AbortSignal.timeout(30000) });
-          if (!response.ok) throw new Error(`Demo API health check failed (${response.status}). Keep its Docker services and tunnel running.`);
-          console.log('Configured demo API is reachable.');
-          NODE
-      - name: Build production frontend
-        run: npx --yes vercel@69.0.0 build --prod --token="$VERCEL_TOKEN"
-      - name: Deploy tested production build
-        run: npx --yes vercel@69.0.0 deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN"
-      - name: Check live frontend and API
-        run: |
-          curl --fail --silent --show-error --retry 3 --retry-delay 5 https://querymind-preview.vercel.app/ > /dev/null
-          curl --fail --silent --show-error --retry 3 --retry-delay 5 https://querymind-preview.vercel.app/api/health/live
-      - name: Record deployment
-        run: |
-          node --input-type=module - <<'NODE'
-          import { appendFileSync } from 'node:fs';
-          appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### QueryMind deployment\n\nCommit: ${process.env.GITHUB_SHA}\n\n[Open QueryMind](https://querymind-preview.vercel.app)\n\nProduction deployment and live health checks passed.\n`);
-          NODE
+name: QueryMind CI/CD
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: querymind-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12', cache: pip, cache-dependency-path: backend/requirements.txt }
+      - run: pip install -r backend/requirements.txt
+      - run: python -m pytest tests -q
+        working-directory: backend
+      - run: python scripts/configure.py
+      - run: docker compose config --quiet
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '24', cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: pip install -r backend/requirements.txt
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run typecheck
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Start services
+        run: |
+          cd backend
+          API_REQUESTS_PER_MINUTE=1000 AUTH_REQUESTS_PER_MINUTE=100 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/querymind-api.log 2>&1 &
+          cd ../frontend
+          npm run start > /tmp/querymind-web.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://localhost:3000 > /dev/null && curl -fsS http://localhost:8000/api/health/live > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - run: npm run test:e2e
+        working-directory: frontend
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: browser-report, path: frontend/playwright-report }
+  deploy:
+    name: Deploy frontend to Vercel
+    needs: [backend, browser]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24', cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - name: Check deployment credentials
+        shell: bash
+        run: |
+          for name in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            if [ -z "${!name}" ]; then
+              echo "Missing GitHub Actions secret: $name"
+              exit 1
+            fi
+          done
+      - name: Pull production configuration
+        run: npx --yes vercel@69.0.0 pull --yes --environment=production --token="$VERCEL_TOKEN"
+      - name: Check configured demo API
+        run: |
+          node --env-file=.vercel/.env.production.local --input-type=module - <<'NODE'
+          const origin = process.env.API_INTERNAL_URL;
+          if (!origin || new URL(origin).protocol !== 'https:') throw new Error('Configure the production API_INTERNAL_URL in Vercel.');
+          const response = await fetch(new URL('/api/health/live', origin), { signal: AbortSignal.timeout(30000) });
+          if (!response.ok) throw new Error(`Demo API health check failed (${response.status}). Keep its Docker services and tunnel running.`);
+          console.log('Configured demo API is reachable.');
+          NODE
+      - name: Build production frontend
+        run: npx --yes vercel@69.0.0 build --prod --token="$VERCEL_TOKEN"
+      - name: Deploy tested production build
+        run: npx --yes vercel@69.0.0 deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN"
+      - name: Check live frontend and API
+        run: |
+          curl --fail --silent --show-error --retry 3 --retry-delay 5 https://querymind-preview.vercel.app/ > /dev/null
+          curl --fail --silent --show-error --retry 3 --retry-delay 5 https://querymind-preview.vercel.app/api/health/live
+      - name: Record deployment
+        run: |
+          node --input-type=module - <<'NODE'
+          import { appendFileSync } from 'node:fs';
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### QueryMind deployment\n\nCommit: ${process.env.GITHUB_SHA}\n\n[Open QueryMind](https://querymind-preview.vercel.app)\n\nProduction deployment and live health checks passed.\n`);
+          NODE
+      - name: Deployment connection report
+        if: always()
+        env:
+          DEPLOYMENT_RESULT: ${{ job.status }}
+        run: |
+          node --input-type=module - <<'NODE'
+          import { appendFileSync } from 'node:fs';
+          const result = process.env.DEPLOYMENT_RESULT;
+          const text = `## Deployment connections\n\nCommit: ${process.env.GITHUB_SHA}\n\nFrontend deployment: **${result}**\n\n[Open QueryMind](https://querymind-preview.vercel.app) · [Connection diagram](https://github.com/PriyansuDhami/QueryMind/blob/main/docs/DEPLOYMENT_CONNECTIONS.md)\n\nThe configured backend must pass its health check before publication. Render migration remains pending. If the backend is unavailable, restore its persistent services and HTTPS address before rerunning deployment.\n`;
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
+          NODE
