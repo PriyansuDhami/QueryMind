@@ -28,7 +28,7 @@
   --panel-shadow: 0 2px 8px #20202405;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: radial-gradient(ellipse at 8% 0%, rgb(var(--ink-rgb) / .055), transparent 48%), var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
 button, input, textarea, select { font: inherit; }
 button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 button, a { touch-action: manipulation; }
@@ -85,7 +85,7 @@ small { font-size: .78rem; }
 .profile strong { font-size: .78rem; font-weight: 550; overflow: hidden; text-overflow: ellipsis; }
 .profile small { font-size: .67rem; color: var(--muted); margin-top: 2px; }
 .profile > svg { color: var(--muted); stroke-width: 1.5; }
-.main-shell { min-width: 0; display: flex; flex-direction: column; }
+.main-shell { min-width: 0; display: flex; flex-direction: column; background: radial-gradient(ellipse 90% 420px at 100% 0%, color-mix(in srgb, var(--purple) 4%, transparent), transparent), var(--bg); }
 .topbar { position: sticky; top: 13px; z-index: 20; min-height: 64px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 28px; background: var(--map-mask); backdrop-filter: blur(16px); gap: 12px; }
 .breadcrumb { font-size: .75rem; display: flex; gap: 12px; align-items: center; color: var(--muted); }
 .breadcrumb strong { color: var(--text); font-weight: 500; }
