@@ -1,6 +1,7 @@
 'use client';
 
 import { Search } from 'lucide-react';
+import styles from './practice-catalog.module.css';
 
 const groups = [
   ['SQL basics', ['SELECT', 'WHERE', 'AND', 'BETWEEN', 'IN', 'LIKE', 'ORDER BY', 'LIMIT', 'DISTINCT', 'NULL', 'CASE', 'UNION', 'Expressions']],
@@ -23,15 +24,15 @@ type Props = {
 export default function PracticeFilters({ difficulty, onDifficulty, topic, onTopic, search, onSearch, counts, loading }: Props) {
   const known = new Set<string>(groups.flatMap(([, topics]) => [...topics]));
   const additional = [...counts.keys()].filter(name => !known.has(name)).sort();
-  return <div className="practice-filters">
+  return <div className={styles.toolbar}>
     <div className="tabs" aria-label="Challenge difficulty">{['All', 'Easy', 'Medium', 'Hard', 'Solved', 'Daily'].map(value => <button key={value} className={difficulty === value ? 'active' : ''} aria-pressed={difficulty === value} onClick={() => onDifficulty(value)}>{value}</button>)}</div>
-    <div className="practice-controls">
-      <label className="practice-topic"><span>Topic</span><select aria-label="Practice topic" value={topic} disabled={loading} onChange={event => onTopic(event.target.value)}>
+    <div className={styles.controls}>
+      <label className="search-input"><Search size={16} aria-hidden="true" /><input aria-label="Search challenges" value={search} onChange={event => onSearch(event.target.value)} placeholder={topic ? 'Search within this topic…' : 'Search challenges…'} /></label>
+      <label className={styles.topic}><span className="visually-hidden">Topic</span><select aria-label="Practice topic" value={topic} disabled={loading} onChange={event => onTopic(event.target.value)}>
         <option value="">All topics</option>
         {groups.map(([name, topics]) => <optgroup label={name} key={name}>{topics.filter(value => counts.has(value)).map(value => <option key={value} value={value}>{value} · {counts.get(value)}</option>)}</optgroup>)}
         {additional.length > 0 && <optgroup label="More topics">{additional.map(value => <option key={value} value={value}>{value} · {counts.get(value)}</option>)}</optgroup>}
       </select></label>
-      <label className="search-input"><Search size={16} aria-hidden="true" /><input aria-label="Search challenges" value={search} onChange={event => onSearch(event.target.value)} placeholder={topic ? 'Search within this topic…' : 'Search challenges…'} /></label>
     </div>
   </div>;
 }

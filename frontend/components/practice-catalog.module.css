@@ -1,0 +1,49 @@
+.overview { display: grid; grid-template-columns: minmax(210px, .8fr) minmax(0, 1.6fr); gap: 16px; margin-bottom: 24px; }
+.progress, .daily { min-width: 0; border: 1px solid var(--border); border-radius: 12px; padding: 22px 24px; background: var(--panel); }
+.progress h2, .daily h2 { font-size: .75rem; font-weight: 500; color: var(--muted); }
+.progressValue { display: flex; align-items: baseline; gap: 8px; margin: 12px 0; font-variant-numeric: tabular-nums; }
+.progressValue strong { font-size: 2rem; line-height: 1; font-weight: 550; letter-spacing: -.04em; }
+.progressValue span { font-size: .75rem; color: var(--muted); }
+.progress :global(.progress-track) { height: 3px; }
+.progress :global(.button) { margin: 14px 0 -5px -10px; color: var(--text-secondary); font-size: .75rem; }
+.daily { display: flex; flex-direction: column; background: linear-gradient(115deg, color-mix(in srgb, var(--purple) 4%, transparent), transparent 65%), var(--panel); }
+.dailyHeading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.dailyHeading time { font-size: .6875rem; color: var(--muted); white-space: nowrap; }
+.dailyQuestion { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 16px 0 20px; }
+.dailyQuestion h3 { font-size: 1.125rem; font-weight: 550; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.dailyFooter { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: auto; flex-wrap: wrap; }
+.dailyFooter small { color: var(--muted); font-size: .6875rem; }
+.dailyFooter :global(.button) { margin-left: auto; }
+.dailyEmpty { font-size: .8125rem; margin-top: 18px; line-height: 1.7; }
+.catalog { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--panel); }
+.catalog :global(.challenge-bank) { border: 0; border-radius: 0; box-shadow: none; }
+.catalog :global(.challenge-table-head) { background: var(--surface-inset); padding-block: 12px; }
+.catalog :global(.challenge-row) { min-height: 62px; border-top-color: var(--border); }
+.catalog :global(.topic-list > span) { background: transparent; border-color: var(--border); }
+.toolbar { display: flex; flex-direction: column; gap: 16px; padding: 18px 20px; border-bottom: 1px solid var(--border); }
+.toolbar :global(.tabs) { display: flex; align-self: flex-start; max-width: 100%; gap: 4px; padding: 0; background: transparent; border: 0; border-radius: 0; overflow-x: auto; }
+.toolbar :global(.tabs button) { min-height: 34px; padding: 7px 14px; font-size: .75rem; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--muted); white-space: nowrap; }
+.toolbar :global(.tabs button.active) { color: var(--purple); border-color: color-mix(in srgb, var(--purple) 18%, transparent); background: color-mix(in srgb, var(--purple) 8%, transparent); box-shadow: none; }
+.controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(190px, .65fr); gap: 12px; align-items: center; }
+.controls :global(.search-input) { grid-column: 1; grid-row: 1; min-width: 0; width: 100%; max-width: none; min-height: 40px; background: var(--surface-inset); }
+.topic { grid-column: 2; grid-row: 1; min-width: 0; margin: 0; }
+.topic select { width: 100%; min-height: 40px; margin: 0; font-size: .8125rem; background: var(--surface-inset); }
+@media (max-width: 760px) {
+  .overview { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 20px; }
+  .progress, .daily { padding: 18px; }
+  .progress { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
+  .progressValue { grid-column: 2; grid-row: 1; margin: 0; gap: 5px; }
+  .progressValue strong { font-size: 1.5rem; }
+  .progressValue span { font-size: .6875rem; }
+  .progress :global(.progress-track) { grid-column: 1 / -1; }
+  .progress :global(.button) { grid-column: 1 / -1; justify-self: start; margin: -4px 0 -4px -10px; }
+  .dailyQuestion { margin: 14px 0 18px; }
+  .dailyQuestion h3 { font-size: 1rem; }
+  .dailyFooter { gap: 14px; }
+  .toolbar { padding: 14px 12px; gap: 14px; }
+  .toolbar :global(.tabs) { align-self: stretch; gap: 2px; }
+  .toolbar :global(.tabs button) { flex: 1; padding-inline: 8px; }
+  .controls { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .topic { grid-column: 1; grid-row: 2; }
+  .topic select, .controls :global(.search-input) { min-height: 44px; font-size: 16px; }
+}
