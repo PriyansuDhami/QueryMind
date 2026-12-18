@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { BookOpen, ChevronRight, Code2, Database, GraduationCap, Network, PencilRuler, RefreshCw } from 'lucide-react';
 import Link from 'next/link';
-import type { DashboardData, User } from '@/lib/api';
+import type { DashboardData } from '@/lib/api';
 import { Empty, Heading, Notice, Status, useLoad } from '../shared';
 import { Button } from '../ui/button';
 import styles from './dashboard.module.css';
@@ -16,7 +16,7 @@ const tools = [
   { href: '/practice', title: 'SQL Practice', description: 'Solve exercises', icon: GraduationCap },
 ];
 
-export default function Dashboard({ user }: { user: User }) {
+export default function Dashboard() {
   const { databasePath } = useConnection();
   const { data, error, reload } = useLoad<DashboardData>(databasePath('/dashboard'));
   const loading = !data && !error;
@@ -26,7 +26,7 @@ export default function Dashboard({ user }: { user: User }) {
 
   return (
     <div className={styles.dashboard}>
-      <Heading title="Dashboard" action={<span className={styles.user}><span className={styles.userAvatar} aria-hidden="true">{user.name.slice(0, 1).toUpperCase()}</span><span>Signed in as <strong>{user.name}</strong></span></span>} />
+      <Heading title="Dashboard" />
       {error && <Notice text={`Unable to load dashboard data. ${error}`} error />}
       <section className={`panel ${styles.connection}`} aria-labelledby="active-database-title" aria-busy={loading}>
         <div className={styles.connectionIdentity}>
@@ -41,8 +41,8 @@ export default function Dashboard({ user }: { user: User }) {
           <span className={`${styles.connectionStatus} ${connectionClass}`} role="status"><i aria-hidden="true" />{connectionStatus}</span>
         </div>
         <div className={styles.connectionActions}>
-          <Button variant="outline" size="sm" disabled={loading} onClick={reload}><RefreshCw size={14} aria-hidden="true" />Refresh</Button>
-          <Button asChild variant="outline" size="sm"><Link href="/settings">Connection settings</Link></Button>
+          <Button variant="outline" size="icon" aria-label="Refresh" title="Refresh connection" disabled={loading} onClick={reload}><RefreshCw size={15} aria-hidden="true" /></Button>
+          <Button asChild variant="outline" size="sm"><Link href="/settings">Manage database</Link></Button>
         </div>
         {connection && !connection.connected && <p className={styles.connectionWarning}>The database could not be reached. Check connection settings, then refresh. Practice and saved query history remain available.</p>}
       </section>
@@ -69,7 +69,6 @@ export default function Dashboard({ user }: { user: User }) {
       <section className={`panel ${styles.recent}`} aria-labelledby="recent-queries-title" aria-busy={loading}>
         <div className={styles.sectionHeading}>
           <h2 id="recent-queries-title">Recent Queries</h2>
-          <Button asChild variant="ghost" size="sm"><Link href="/history">View history</Link></Button>
         </div>
         {loading ? <p className={styles.dataState} role="status">Loading recent queries…</p> : error ? (
           <div className={styles.dataState}><p>Recent queries could not be loaded.</p><Button variant="outline" size="sm" onClick={reload}>Retry</Button></div>

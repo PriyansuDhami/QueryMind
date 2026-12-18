@@ -128,7 +128,9 @@ test('populated dashboard reflects real queries and practice progress on desktop
   expect((await practice.json()).status).toBe('Accepted');
   const data = await (await context.request.get('/api/dashboard')).json();
   await page.goto('/');
-  await expect(page.getByText('Signed in as')).toHaveText('Signed in as Morgan Lee');
+  await expect(page.locator('.profile')).toContainText('Morgan Lee');
+  await expect(page.getByText('Signed in as')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'View history', exact: true })).toHaveCount(0);
   const statistics = page.getByRole('region', { name: 'Database statistics' });
   await expect(statistics.getByRole('heading', { name: 'Queries', exact: true }).locator('..')).toContainText(String(data.queries));
   await expect(statistics.getByRole('heading', { name: 'Tables', exact: true }).locator('..')).toContainText(String(data.connection.tables));

@@ -35,7 +35,9 @@ test('light theme persists and covers workspace, editor, map, practice, study an
   await page.screenshot({ path: '../.tools/theme-screenshots/editor-light.png', fullPage: true });
 
   for (const [link, heading] of [['Database Map', 'Database map'], ['Table Designer', 'Visual table designer'], ['Practice Mode', 'SQL Practice'], ['Study Notes', 'Study Notes'], ['Query History', 'Query history'], ['Settings', 'Workspace settings']]) {
-    await page.getByRole('link', { name: link, exact: true }).click();
+    if (link === 'Query History') await page.goto('/history');
+    else if (link === 'Settings') await page.getByRole('button', { name: 'Account settings', exact: true }).click();
+    else await page.getByRole('link', { name: link, exact: true }).click();
     await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     if (link === 'Database Map') {

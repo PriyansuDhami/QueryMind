@@ -12,7 +12,9 @@ test('registration, approved SQL, schema map, migration draft, practice and hist
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Active database' }).getByRole('status')).toHaveText('Connected');
-  await expect(page.getByText('Signed in as')).toContainText('Asha');
+  await expect(page.locator('.profile')).toContainText('Asha');
+  await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link')).toHaveCount(6);
+  await expect(page.getByRole('link', { name: 'Query History', exact: true })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'No recent queries' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'SQL Workspace', exact: false }).first()).toBeVisible();
   mkdirSync('../docs/screenshots', { recursive: true });
@@ -66,13 +68,13 @@ test('registration, approved SQL, schema map, migration draft, practice and hist
   await page.getByRole('button', { name: 'Use code editor', exact: true }).click();
   await expect(page.locator('.monaco-editor')).toBeVisible();
   await page.screenshot({ path: '../docs/screenshots/practice.png', fullPage: true });
-  await page.getByRole('link', { name: 'Query History', exact: true }).click();
+  await page.goto('/history'); // Existing saved-query URLs remain supported.
   await expect(page.locator('.history-row').filter({ hasText: 'Completed' })).toHaveCount(1);
   await page.getByRole('button', { name: /SQL workspace query/ }).first().click();
   await page.getByLabel('Feedback or notes').fill('Reviewed the customer list.');
   await page.getByRole('button', { name: 'Save feedback' }).click();
   await expect(page.getByText('Feedback saved.')).toBeVisible();
-  await page.getByRole('link', { name: 'Settings', exact: true }).click();
+  await page.getByRole('button', { name: 'Account settings', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Workspace settings' })).toBeVisible();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Welcome back', exact: true })).toBeVisible();

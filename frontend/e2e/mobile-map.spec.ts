@@ -40,6 +40,11 @@ test('phone navigation has reachable controls, closes by keyboard and works at 3
   await quick.getByRole('link', { name: 'Home', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible();
   await page.screenshot({ path: '../.tools/mobile-review/dashboard-light.png', fullPage: true });
+  await menu.click();
+  await page.getByRole('button', { name: 'Account settings', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Workspace settings', exact: true })).toBeVisible();
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  expect(await page.evaluate(() => document.body.style.overflow)).not.toBe('hidden');
 });
 
 test('map shows only the selected personal schema and uses a readable table list on phones', async ({ page, context }) => {
