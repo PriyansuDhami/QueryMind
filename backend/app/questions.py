@@ -1,4 +1,4 @@
-"""60 original exercises. Reference SQL and hidden fixtures are never returned by list/detail APIs."""
+"""Stable original exercises and expanded lessons. Reference SQL stays private."""
 # title, precise task, topics, reference SQL. All outputs ordered only when requested.
 EASY = [
 ('Meet your customers', 'Return id and name for every customer, ordered by id.', 'SELECT,ORDER BY', 'SELECT id,name FROM customers ORDER BY id'),
@@ -68,3 +68,9 @@ HARD = [
 ]
 
 QUESTIONS = [dict(id=i + 1, title=t, description=d, difficulty=difficulty, topics=topics.split(','), solution=sql, ordered=True, hint='Start with ' + topics.split(',')[0] + '. Use the schema column names and follow the requested tie-breaking order.', explanation=d + ' The reference applies the listed topics and keeps the requested output order.') for i, (difficulty, (t, d, topics, sql)) in enumerate([(level, q) for level, bank in [('Easy', EASY), ('Medium', MEDIUM), ('Hard', HARD)] for q in bank])]
+
+# Explicit lesson ID blocks preserve all previous progress and daily URLs.
+from .practice_catalog import EXTRA_QUESTIONS
+from .function_exercises import FUNCTION_QUESTIONS
+QUESTIONS += EXTRA_QUESTIONS + FUNCTION_QUESTIONS
+QUESTION_BY_ID = {question['id']: question for question in QUESTIONS}

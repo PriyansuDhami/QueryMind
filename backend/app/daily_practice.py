@@ -7,7 +7,7 @@ from sqlalchemy.exc import IntegrityError
 import sqlglot
 from .models import PracticeCalendar, DailyQuestion
 from .daily_catalog import DAILY_QUESTIONS
-from .questions import QUESTIONS
+from .questions import QUESTIONS, QUESTION_BY_ID
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -46,8 +46,8 @@ def released_questions(db):
 
 
 def released_question(db, question_id):
-    if 1 <= question_id <= len(QUESTIONS):
-        return QUESTIONS[question_id - 1]
+    if question_id in QUESTION_BY_ID:
+        return QUESTION_BY_ID[question_id]
     initialize_calendar(db)
     row = db.get(DailyQuestion, question_id)
     if not row or row.publish_on > current_day():
@@ -87,7 +87,12 @@ def append_question(db, question):
         raise ValueError('This question title is already in the bank.')
     last = db.scalar(select(DailyQuestion).order_by(DailyQuestion.publish_on.desc()).limit(1))
     release = max(last.publish_on + timedelta(days=1), current_day() + timedelta(days=1))
-    question = {key: question[key] for key in required} | {'id': db.scalar(select(func.max(DailyQuestion.id))) + 1}
+    identifier = db.scalar(select(func.max(DailyQuestion.id))) + 1
+    # The lesson catalog owns 10,000–999,999. Daily imports have their own
+    # namespace so future content additions cannot overwrite saved progress.
+    if 10000 <= identifier < 1000000:
+        identifier = 1000000
+    question = {key: question[key] for key in required} | {'id': identifier}
     db.add(DailyQuestion(id=question['id'], publish_on=release, content=json.dumps(question), sql_hash=digest))
     db.commit()
     return {'id': question['id'], 'publish_on': release.isoformat()}

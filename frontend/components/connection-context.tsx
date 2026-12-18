@@ -1,8 +1,7 @@
 'use client';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { api } from '@/lib/api';
-import { Notice } from './shared';
-import { Button } from './ui/button';
+import { StartupState } from './shared';
 
 // Preserve selection during client navigation when browser storage is blocked.
 // Keys include the authenticated user ID; no selection crosses accounts.
@@ -38,8 +37,8 @@ export function ConnectionProvider({ userId, children }: { userId: string; child
     if (!databaseId || databaseId === connections[0]?.id) return path;
     return `${path}${path.includes('?') ? '&' : '?'}database_id=${encodeURIComponent(databaseId)}`;
   }
-  if (loading) return <div className="boot"><p>Loading database connections…</p></div>;
-  if (error && !connections.length) return <div className="boot"><Notice text={`Database connections could not be loaded. ${error}`} error /><Button onClick={() => { setLoading(true); reloadConnections().catch(e => setError(e.message)).finally(() => setLoading(false)); }}>Retry connections</Button></div>;
+  if (loading) return <StartupState label="Loading database connections…" />;
+  if (error && !connections.length) return <StartupState label="Database connections unavailable" error={`Database connections could not be loaded. ${error}`} onRetry={() => { setLoading(true); reloadConnections().catch(e => setError(e.message)).finally(() => setLoading(false)); }} retryLabel="Retry connections" />;
   return <Context.Provider value={{ connections, connection: connections.find(c => c.id === databaseId), databaseId, selectDatabase, reloadConnections, schemaRevision, refreshSchema: () => setSchemaRevision(v => v + 1), databasePath, error }}>{children}</Context.Provider>;
 }
 

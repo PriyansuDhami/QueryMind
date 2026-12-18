@@ -10,6 +10,30 @@ test.beforeEach(async ({ context }) => {
   expect(response.status()).toBe(201);
 });
 
+test('query history shows loading and recovery, and an empty search can be cleared', async ({ page, context }) => {
+  const created = await context.request.post('/api/queries/execute', { headers: { 'X-QueryMind-Request': '1' }, data: { sql: 'SELECT id,name FROM products ORDER BY id', approved: true } });
+  expect(created.ok()).toBeTruthy();
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  let unavailable = true;
+  await page.route('**/api/history', async route => {
+    await gate;
+    if (unavailable) await route.fulfill({ status: 503, json: { detail: 'Temporarily unavailable.' } });
+    else await route.continue();
+  });
+  await page.goto('/history');
+  await expect(page.getByRole('status').filter({ hasText: 'Loading query history' })).toBeVisible();
+  release();
+  await expect(page.getByRole('heading', { name: 'History unavailable', exact: true })).toBeVisible();
+  unavailable = false;
+  await page.getByRole('button', { name: 'Retry history', exact: true }).click();
+  await expect(page.locator('.history-row')).toHaveCount(1);
+  await page.getByRole('textbox', { name: 'Search query history' }).fill('no matching query here');
+  await expect(page.getByRole('heading', { name: 'No matching queries', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'clear the search', exact: true }).click();
+  await expect(page.locator('.history-row')).toHaveCount(1);
+});
+
 test('meaningful charts, CSV, copy, map tools and draft connection restoration', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/assistant');

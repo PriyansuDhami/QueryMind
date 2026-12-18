@@ -44,7 +44,8 @@ def test_full_user_journey_and_isolation(client):
     assert client.post('/api/queries/execute', json={'sql': 'SELECT * FROM users', 'approved': True}).status_code == 422
     assert client.post('/api/designer/drafts', json={'table_name': 'notes', 'columns': [{'name': 'id', 'type': 'INT', 'primary_key': True}]}).status_code == 201
     assert len(client.get('/api/designer/drafts').json()) == 1
-    assert len(client.get('/api/practice').json()) == 61
+    from app.questions import QUESTIONS
+    assert len(client.get('/api/practice').json()) == len(QUESTIONS) + 1
     assert 'solution' not in client.get('/api/practice/1').json()
     result = client.post('/api/practice/1/submit', json={'sql': 'SELECT id,name FROM customers ORDER BY id'})
     assert result.status_code == 200, result.text

@@ -52,7 +52,8 @@ test('registration, approved SQL, schema map, migration draft, practice and hist
   await expect(page.getByText('Draft saved. No database changes were applied.')).toBeVisible();
   await page.getByRole('link', { name: 'Practice Mode', exact: true }).click();
   const questions = await (await page.request.get('/api/practice')).json();
-  await expect(page.locator('.challenge-row')).toHaveCount(questions.length);
+  await expect(page.locator('.challenge-row')).toHaveCount(Math.min(20, questions.length));
+  await expect(page.locator('.bank-pagination')).toContainText(`of ${questions.length}`);
   await page.getByRole('button', { name: 'Start an easy exercise', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Meet your customers', exact: true })).toBeVisible();
   await expect(page.getByText('Run query checks the sample data. Submit answer checks all test cases and saves your progress.')).toBeVisible();
@@ -91,7 +92,9 @@ test('mobile navigation and responsive modules', async ({ page, context }) => {
   await expect(page.getByRole('heading', { name: 'SQL Practice' })).toBeVisible();
   await page.getByRole('button', { name: 'Hard', exact: true }).click();
   const questions = await (await page.request.get('/api/practice')).json();
-  await expect(page.locator('.challenge-row')).toHaveCount(questions.filter((q: { difficulty: string }) => q.difficulty === 'Hard').length);
+  const hardCount = questions.filter((q: { difficulty: string }) => q.difficulty === 'Hard').length;
+  await expect(page.locator('.challenge-row')).toHaveCount(Math.min(20, hardCount));
+  await expect(page.locator('.bank-pagination')).toContainText(`of ${hardCount}`);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
   await page.screenshot({ path: '../docs/screenshots/practice-mobile.png', fullPage: true });
 });

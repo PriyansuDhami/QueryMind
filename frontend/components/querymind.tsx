@@ -14,7 +14,7 @@ const navigation = [
   { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard }, { key: 'assistant', label: 'SQL Workspace', icon: Code2 }, { key: 'map', label: 'Database Map', icon: Network }, { key: 'designer', label: 'Table Designer', icon: PencilRuler }, { key: 'practice', label: 'Practice Mode', icon: GraduationCap }, { key: 'study', label: 'Study Notes', icon: BookOpen }, { key: 'history', label: 'Query History', icon: History }, { key: 'settings', label: 'Settings', icon: Settings2 },
 ];
 const href = (key: string) => key === 'dashboard' ? '/' : `/${key}`;
-import { Notice } from './shared';
+import { Notice, StartupState } from './shared';
 import Dashboard from './modules/dashboard';
 import Assistant from './modules/assistant';
 import Designer from './modules/designer';
@@ -68,7 +68,7 @@ export default function QueryMind({ module }: { module: string }) {
     return () => { active = false; };
   }, [module, authVersion]);
   async function logout() { try { await post('/auth/logout'); setUser(null); router.push('/'); } catch (e) { setAuthError((e as Error).message); } }
-  if (user === undefined) return <div className="boot"><div className="brand-mark"><Layers3 /></div>{authError ? <><Notice text={authError} error /><Button onClick={() => setAuthVersion(value => value + 1)}>Retry session check</Button></> : <p>Opening your workspace…</p>}</div>;
+  if (user === undefined) return <StartupState label="Connecting to QueryMind…" error={authError} onRetry={() => setAuthVersion(value => value + 1)} retryLabel="Retry session check" resetKey={authVersion} />;
   if (!user) return <Auth onAuth={setUser} />;
   return <ConnectionProvider userId={user.id}>
     <div className={`app-shell ${collapsed ? 'collapsed' : ''} ${mobile ? 'mobile-open' : ''}`}>

@@ -21,6 +21,9 @@ FUNCTIONS = set('COUNT SUM AVG MIN MAX COALESCE NULLIF IF IFNULL ABS ROUND CEIL 
 
 
 FUNCTIONS |= {'AND', 'OR', 'EXISTS', 'LIKE', 'CASE'}
+# SQLGlot normalizes MySQL YEAR/MONTH/DAY and DATE_FORMAT into these
+# read-only date-conversion nodes before SQLite translation.
+FUNCTIONS |= {'TS_OR_DS_TO_DATE', 'TS_OR_DS_TO_TIMESTAMP', 'TIME_TO_STR'}
 
 
 def validate_sql(sql: str, schema: dict, row_limit: int | None = None):

@@ -4,13 +4,13 @@ from decimal import Decimal
 import sqlglot
 from .fixtures import populate, SCHEMA, SAMPLE
 from .sql import validate_sql, secure_sqlite, UnsafeSQL
-from .questions import QUESTIONS
+from .questions import QUESTIONS, QUESTION_BY_ID
 
 
 def question_by_id(question_id):
-    if question_id < 1 or question_id > len(QUESTIONS):
+    if question_id not in QUESTION_BY_ID:
         raise ValueError('Question not found.')
-    return QUESTIONS[question_id - 1]
+    return QUESTION_BY_ID[question_id]
 
 
 def run_query(sql, variant=0):
@@ -19,7 +19,21 @@ def run_query(sql, variant=0):
     try:
         populate(conn, variant)
         secure_sqlite(conn, SCHEMA, 1500)
-        translated = sqlglot.transpile(safe, read='mysql', write='sqlite')[0]
+        # SQLite has no YEAR/MONTH/DAY built-ins. Preserve MySQL practice
+        # syntax by translating only these vetted date-part expressions.
+        parts = {sqlglot.exp.Year: '%Y', sqlglot.exp.Month: '%m', sqlglot.exp.Day: '%d'}
+        def date_part(node):
+            pattern = parts.get(type(node))
+            if pattern:
+                value = sqlglot.exp.Anonymous(this='STRFTIME', expressions=[sqlglot.exp.Literal.string(pattern), node.this.copy()])
+                return sqlglot.exp.Cast(this=value, to=sqlglot.exp.DataType.build('INT'))
+            return node
+        def byte_length(node):
+            if isinstance(node, sqlglot.exp.Length) and node.args.get('binary'):
+                value = sqlglot.exp.Cast(this=node.this.copy(), to=sqlglot.exp.DataType.build('BLOB'))
+                return sqlglot.exp.Length(this=value)
+            return node
+        translated = sqlglot.parse_one(safe, read='mysql').transform(date_part).transform(byte_length).sql(dialect='sqlite')
         cursor = conn.execute(translated)
         rows = cursor.fetchmany(2001)
         if len(rows) > 2000:

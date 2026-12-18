@@ -23,8 +23,8 @@ def dataset(variant=0):
     data = {k: list(v) for k, v in SAMPLE.items()}
     if variant == 1:
         data['customers'] += [(6, 'Asha Rao', None, 'Delhi'), (7, 'Zara Ali', 'zara@example.test', 'Pune')]
-        data['products'] += [(6, 'Mouse', 'Tech', 80), (7, 'Shelf', 'Home', 0)]
-        data['orders'] += [(7, 6, '2025-03-04', 'completed', 80), (8, 7, '2025-04-01', 'completed', 0), (9, 1, '2025-04-01', 'completed', 80)]
+        data['products'] += [(6, 'Mouse \U0001f5b1', 'Tech', 80), (7, 'Shelf', 'Free', 0)]
+        data['orders'] += [(7, 6, '2024-12-31', 'completed', 80), (8, 7, '2026-04-01', 'completed', 0), (9, 1, '2026-04-01', 'completed', 80), (10, 4, '2026-01-01', 'pending', 0)]
         data['order_items'] += [(8, 7, 6, 1, 80), (9, 8, 7, 1, 0), (10, 9, 6, 1, 80)]
     elif variant == 2:
         data['orders'] = [(11, 3, '2025-01-01', 'pending', 0), (12, 3, '2025-01-01', 'completed', 12), (13, 4, '2025-02-01', 'completed', 12)]
