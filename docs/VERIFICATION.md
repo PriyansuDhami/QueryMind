@@ -1,8 +1,20 @@
 # QueryMind verification
 
-Latest beginner usability pass: **163 backend tests and 16 browser tests passed**, with TypeScript/build checks. The 65 optional remote gates were not rerun for this change. See [beginner usability](BEGINNER_USABILITY.md).
+## Current checks — 18 December 2026
 
-Latest checks (11 December 2026): **160 backend checks**, **65 separately enabled live checks**, **12 browser tests**, and **42 real-service HTTP workflow checks** passed. See the [feature audit](FEATURE_AUDIT.md) and [daily practice](DAILY_PRACTICE.md) for changes and limitations.
+- Backend: 517 passed, 380 optional integration checks skipped. Every one of the 375 core practice references passes the sample and three hidden datasets; independent expected outputs cover important edge cases.
+- Frontend: TypeScript and optimized production build passed. The final navigation cleanup passed 31 browser scenarios, with two optional model scenarios skipped.
+- [Deployed interface CI](https://github.com/PriyansuDhami/QueryMind/actions/runs/50243332981): backend, browser, and Vercel deployment jobs all succeeded.
+- Live checks: all eight existing routes, six main navigation links, no Query History shortcuts, mobile account-settings dismissal, themes, bounded motion, reduced motion, and no phone overflow passed.
+- Cloud persistence checks reread the existing synthetic account, note, and personal table after deployment. Local user data was not used for these checks.
+
+Hosted Ollama/Qdrant services are not configured. Optional native database/model tests were not enabled for this update. The Windows Docker issue and installation on a fresh PC were not reverified. UptimeRobot activation is still unconfirmed. See [deployment connections](DEPLOYMENT_CONNECTIONS.md) for current infrastructure; older test counts below are historical evidence.
+
+## Earlier reports
+
+Earlier beginner usability pass: **163 backend tests and 16 browser tests passed**, with TypeScript/build checks. The 65 optional remote gates were not rerun for this change. See [beginner usability](BEGINNER_USABILITY.md).
+
+Checks recorded on 11 December 2026: **160 backend checks**, **65 separately enabled live checks**, **12 browser tests**, and **42 real-service HTTP workflow checks** passed. See the [feature audit](FEATURE_AUDIT.md) and [daily practice](DAILY_PRACTICE.md) for changes and limitations.
 
 The report below records the earlier 28 November baseline.
 
@@ -48,7 +60,7 @@ Isolated API/frontend containers started successfully and passed authentication,
 - SQL Server has an experimental adapter but no live SQL Server verification. Vendor ODBC drivers and SQL Server plan retrieval are not supplied/enabled.
 - The complete six-service production Compose topology, production Redis, HTTPS/proxy policy, host backups and multiworker deployment still require deployment validation. The isolated Linux smoke test used local development SQLite state and did not certify this production topology.
 - Optimization suggestions are not measured improvements. EXPLAIN is actual, but ANALYZE/benchmark execution is not performed.
-- No hosting publication, GitHub push or hosted CI execution occurred.
+- At this historical baseline, no hosting publication, GitHub push or hosted CI execution had occurred. The current hosted deployment is documented above.
 - Small local models can still return an invalid or mistaken proposal; validation can reject it after three attempts. Review semantic intent before approving. A passing synthetic workflow is not a general accuracy guarantee.
 
 Reproduction commands and service requirements are in [ASSISTANT.md](ASSISTANT.md). The test-created containers and servers can be stopped without touching existing Ollama/Qdrant or the user's original development servers.

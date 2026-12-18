@@ -1,39 +1,37 @@
 # Interface refinement
 
-The existing QueryMind interface now uses neutral charcoal surfaces, a system font stack, subtle borders, and restrained violet accents. Authentication, routing, database selection, application state, SQL approval, and model integrations remain in the existing components.
+Updated 18 December 2026. The existing QueryMind components retain authentication, routes, state, SQL approval, database connections, and model integrations. No new application dependency was added.
 
-The shared stylesheet defines a consistent sidebar, sticky toolbar, control styles, focus indicators, and surface hierarchy. The dashboard groups its live statistics in one panel and arranges workspace links into balanced rows. The SQL editor has a matching Monaco theme. Study navigation and conversation panels use the same palette, and the notes editor remains optional behind its icon.
+## Navigation and dashboard
 
-The update uses existing dependencies and icons. It adds no external fonts, decorative artwork, marketing copy, or synthetic metrics. Mobile layouts retain keyboard focus and contained table/code scrolling. Status colors continue to distinguish connection, success, and error states.
+The sidebar has six main tools: Dashboard, SQL Workspace, Database Map, Table Designer, Practice Mode, and Study Notes. Account settings is reached through the profile control at the bottom. On phones, opening account settings closes the navigation drawer and restores scrolling.
 
-## Checks
+Query History has been removed from navigation, together with its dashboard shortcut. Existing `/history` URLs, query records, and backend endpoints remain supported. Recent query titles and Open buttons still open the corresponding SQL workspace.
 
-TypeScript and the production build pass. All 20 browser checks passed against an isolated Docker API, including both opt-in live-model checks. The suite covers session handling, unavailable/disconnected dashboard states, real statistics, desktop/mobile navigation, SQL writes and permission checks, schema tools, CSV/chart actions, migration drafts, practice samples and grading, daily questions, notes persistence/isolation, and real Ollama generation/explanation.
+The dashboard shows the active database, real connection status, three compact statistics, four workspace tools, and recent queries. The duplicated signed-in banner is removed; the authenticated name remains in the profile. Refresh is a labelled icon button, and Manage database opens the existing settings. Essential loading, empty, error, disconnected, and approval messages remain.
 
-The assistant browser helper now waits for the editor controls before choosing an editor mode, avoiding a hydration timing race on remote deployments. The standalone live-service verification script uses fresh HTTP connections around long model calls and never retries a possibly completed mutation.
+## Backgrounds and themes
 
-Live verification on 12 December 2026 covered seven browser scenarios on the Vercel demo: connection switching and SQL permissions, approved real-model SQL generation, study navigation, mobile study layout, private optional notes, notes failure recovery, and the complete workspace journey through practice grading and history. All passed. The workspace journey initially stalled during navigation to Practice Mode; its trace showed no application exception, and an isolated rerun passed. A subsequent deployment log scan found no server-error requests in the preceding ten minutes.
+The sign-in background uses broad graphite curves with soft edge lighting in dark mode and silver surfaces in light mode. Its slight mouse movement applies only to the background; the form remains fixed. Touch and reduced-motion users receive a static background. The QueryMind mark supplies SVG and ICO browser-tab icons.
 
-The demo uses a separate Docker data volume. Its temporary API tunnel and Docker must remain running for online features; restarting the tunnel requires updating the Vercel API destination and rebuilding.
+Authenticated screens use restrained silver/violet ambient lighting, opaque readable panels, subtle borders, and consistent spacing. The theme switch remains available in the toolbar, sign-in screen, and Appearance settings. The preference is stored locally when storage is available and synchronized between browser tabs.
 
-Current screenshots are in [screenshots](screenshots/), including the [desktop dashboard](screenshots/dashboard-overview-desktop.png), [mobile dashboard](screenshots/dashboard-overview-mobile.png), and [SQL workspace](screenshots/assistant-conversation.png).
+## Motion
 
+Shared motion styles in `frontend/app/motion.css` provide short page fades, button/tab feedback, drawer and dialog entrances, result arrival, and practice verdict feedback. Dashboard sections have bounded, lightly staggered entrances; tool cards lift two pixels on pointer hover. Study chapter headings and optional notes use the same motion language.
 
-## Light and dark themes
+Large layouts fade without transforms so editors, sticky panels, and map canvases retain their positioning. Entrances use backwards fill rather than retaining transforms after completion. Functional progress bars animate their actual values. No decorative animation runs continuously. The system reduced-motion preference disables animations and transitions, including hover transforms.
 
-The toolbar and sign-in screen include an accessible theme switch. Settings includes an Appearance control. Dark remains the default; the choice is saved in browser storage, applied before the first paint, and synchronized between tabs. Shared semantic colors cover cards, forms, statuses, study notes, charts, the React Flow map, and Monaco. Switching themes preserves the SQL draft.
+## Practice and study
 
-Settings now keeps account details, appearance, and functional database controls. Service/model/Redis diagnostics, environment configuration, session implementation details, and repeated toolbar/map text have been removed from the normal interface. Health endpoints, backend integrations, and SQL approval remain available.
+Practice has side-by-side progress/daily cards on desktop, stacked cards on phones, and a unified difficulty/search/topic toolbar. The catalog contains 375 core exercises across 69 topics, at least seven per topic, plus due daily releases. Counts and progress come from the API. Twenty-row pages avoid one oversized list. Existing IDs, drafts, daily dates, and grading are preserved; see [practice catalog](PRACTICE_CATALOG.md).
 
-Verification: TypeScript and production build passed. Both new theme browser checks and the existing desktop/mobile workspace journeys passed against the isolated Docker API (four scenarios). Checks include persistence, tab synchronization, keyboard switching, light Monaco/map styling, SQL draft preservation, navigation, execution, grading and sign-out. An earlier run against the local Windows bind-mounted API hit data-file errors; isolated-volume checks passed. The Windows installer passed its actual read-only prerequisite check and mocked checks for initial configuration, safe reruns, readiness failure, and occupied ports. Installation on a fresh Windows PC has not been exercised.
+Study Notes retains its 34 chapters, chapter navigation, search, and optional private notes icon. Backend/model diagnostics remain outside the normal account interface; health endpoints and actual integrations are retained.
 
-Both theme scenarios also passed on the updated Vercel deployment. The first desktop attempt stalled while fetching the editor chunk; the rerun passed without an application change.
+## Verification and deployment
 
+TypeScript, production build, and the 31-scenario browser regression run passed; two optional real-model scenarios were skipped. Coverage includes the six-link sidebar, profile settings access, phone drawer dismissal, storage restrictions, loading/error recovery, SQL approval, schema tools, grading, notes, both themes, and reduced motion. Separate layout checks covered 320, 390, 1048, and 1440 pixels.
 
-## Motion and information density
+Live verification after [the navigation deployment](https://github.com/PriyansuDhami/QueryMind/actions/runs/50243332981) passed all eight existing screen routes, sidebar simplification, finite animation, reduced motion, and mobile settings access. The public app uses Vercel, Render Docker, and persistent Neon databases; it no longer depends on the old PC tunnel. Hosted model/retrieval services and monitor activation remain pending. See [deployment connections](DEPLOYMENT_CONNECTIONS.md) and [verification](VERIFICATION.md) for limits and historical reports.
 
-The interface now pairs neutral surfaces and the existing violet brand accent with restrained green operational states. Dashboard numbers use neutral text, progress uses green, active navigation uses a defined surface, and panels have minimal depth. Short transitions respond to hover/press, drawer opening, result arrival and dialogs. Content appears at full contrast; it does not fade through an unreadable state. System reduced-motion preferences disable animations and transitions.
-
-Repeated page subtitles, metric captions in normal states, raw database IDs in history, and implementation jargon in the designer were removed. Loading, empty, disconnected, error and approval messages remain. Workspace links have short functional descriptions. Both themes, phone navigation, optional notes and actual model integrations remain available, with no new application dependencies.
-
-TypeScript and the production build passed. The first browser regression run passed 25 of 26 scenarios and exposed a drawer-focus regression caused by transitioning visibility. That transition was removed while retaining transform animation; all four motion/mobile/map scenarios passed their targeted recheck. Actual models passed both opt-in checks. The separate table/map/CSV portability journey passed against the public site and the refined production build. See EXPORT_AND_REUSE.md for the supported manual transfer and current export limitations.
+Screenshots: [desktop dashboard](screenshots/dashboard-overview-desktop.png) and [mobile dashboard](screenshots/dashboard-overview-mobile.png).

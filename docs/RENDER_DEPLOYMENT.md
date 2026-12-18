@@ -12,7 +12,7 @@ flowchart LR
     Render --> Metadata[Neon application database]
     Render --> Workspaces[Neon workspace database]
     Render --> Cache[Render Free Key Value: rate limits]
-    Monitor[UptimeRobot: five-minute checks] -->|GET /api/health/live| Render
+    Monitor[UptimeRobot: activation pending] -.->|Five-minute checks after activation| Render
 ```
 
 ## Storage and configuration

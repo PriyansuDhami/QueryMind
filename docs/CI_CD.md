@@ -19,10 +19,12 @@ The existing Vercel project must retain its server-only production `API_INTERNAL
 
 Push changes to `main` to run checks and deploy automatically. Check progress at [GitHub Actions](https://github.com/PriyansuDhami/QueryMind/actions). To repeat checks and deployment without a code change, open **QueryMind CI/CD**, choose **Run workflow**, and select `main`.
 
-If the temporary tunnel changes, update the single `API_INTERNAL_URL` record in Vercel Production/Preview and run the workflow on `main` again. Its API probe uses that newly pulled destination, so an expired address in the previous deployment does not prevent recovery.
+If the hosted backend URL changes, update the server-only `API_INTERNAL_URL` record in Vercel Production/Preview and run the workflow on `main` again. Its API probe uses the newly pulled destination. The current hosted API does not depend on a PC tunnel.
 
 ## Backend and test limits
 
-This automates frontend deployment. It does not update Docker on the developer's PC or keep that PC online. The demo API and its tunnel must be available for the deployment health check and for visitors. Backend changes still require rebuilding the appropriate Docker service. An always-on backend host is needed before setting up independent backend deployment.
+Render independently watches commits that change `backend/**` and builds the existing Docker backend. GitHub Actions runs the test gates and publishes the frontend to Vercel. These paths are independent: Render auto-deployment is not gated by the Actions test jobs. Check the Render deployment status separately after backend changes. Neon holds user data outside the temporary container filesystem. Local Docker containers are not updated by this cloud pipeline.
+
+A healthy core API does not establish that model services are configured. Render Free can idle; this setup does not guarantee continuous availability. See [deployment connections](DEPLOYMENT_CONNECTIONS.md) for the verified components and remaining limits.
 
 GitHub's standard suite skips the two optional real-model browser scenarios and external-service test gates. The runners do not download model weights or connect to private local databases. Full model verification remains a separate check against isolated synthetic data with Ollama and Qdrant running. A successful health probe establishes reachability, not correctness for every model response.

@@ -1,6 +1,6 @@
 # Daily SQL practice
 
-The original 60 exercises retain their IDs and progress. The installation now has a durable queue of 30 additional original SQL exercises, IDs 61–90. The first is released when the application calendar is initialized; one more becomes available each following day at midnight India time (UTC+05:30). The queue does not depend on Ollama or internet access.
+The [core catalog](PRACTICE_CATALOG.md) now contains 375 exercises across 69 topics, with at least seven per topic. The original 60 exercises retain their IDs and progress. The installation now has a durable queue of 30 additional original SQL exercises, IDs 61–90. The first is released when the application calendar is initialized; one more becomes available each following day at midnight India time (UTC+05:30). The queue does not depend on Ollama or internet access.
 
 Published questions remain in the question bank and its Daily filter. All users see the same release calendar; attempts and solved status remain private to each account. Dashboard totals, navigation and progress use the number of released questions. Future question details, solutions and submissions are inaccessible until their release date.
 

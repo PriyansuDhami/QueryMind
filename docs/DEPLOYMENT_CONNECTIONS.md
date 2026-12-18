@@ -1,10 +1,10 @@
 # QueryMind deployment connections
 
-Verified 16 December 2026 (India time).
+Verified 18 December 2026 (India time).
 
 [Open QueryMind](https://querymind-preview.vercel.app) ·
 [API health](https://querymind-api-fjjc.onrender.com/api/health/live) ·
-[Verified CI run](https://github.com/PriyansuDhami/QueryMind/actions/runs/49744194822)
+[Verified CI run](https://github.com/PriyansuDhami/QueryMind/actions/runs/50243332981)
 
 ```mermaid
 flowchart TD
@@ -59,14 +59,15 @@ passes its health check.
 
 ## Verification performed
 
-- 183 backend tests passed; 65 optional integration tests skipped.
-- Frontend type check and production build passed; browser CI passed.
+- 517 backend tests passed; 380 optional integration checks skipped. Expanded exercise parameterization increases both reference checks and optional native-database cases.
+- Frontend type check and production build passed; 31 browser scenarios passed and two optional model scenarios were skipped. Backend, browser, and Vercel deployment jobs passed for the interface update.
 - Migrations tested on an isolated Neon branch before the main installation.
 - Live workspace tests covered CREATE, INSERT and SELECT, reader write denial,
   cross-workspace isolation, scoped schema mapping and saved notes.
 - Public Render tests created a synthetic account, saved a note and a table,
   redeployed the container, then logged in and read the same data again.
 - Vercel's deployed frontend and same-origin API health checks passed in CI.
+- Live verification covered the six-item sidebar, absent Query History shortcuts, account settings on phones, all eight existing screen routes, finite motion, reduced-motion behavior, and no phone overflow.
 
 Liveness checks do not query Neon or invoke models. UptimeRobot's request is
 pending until the owner confirms the email. Free monitoring does not guarantee

@@ -8,7 +8,13 @@ Database Map excludes the installation's default teaching connection. It shows a
 
 Phones start with a collapsible table list. Diagram view remains available, including schema search, table details, auto layout, and links to designer drafts. Desktop users can choose either view. The map no longer includes the decorative minimap.
 
-## Verification
+## Current navigation update — 18 December 2026
+
+The main sidebar now has six tools: Dashboard, SQL Workspace, Database Map, Table Designer, Practice Mode, and Study Notes. Query History and the duplicate Settings entry are removed. Account settings is available through the profile control at the bottom of the menu; selecting it closes the phone drawer and restores page scrolling. Recent query titles still reopen their SQL workspace.
+
+The dashboard omits the repeated signed-in banner and history shortcut. Practice uses compact progress/daily cards, a grouped filter toolbar, and 20-row pages. Layout checks passed at 320, 390, 1048, and 1440 pixels. The latest full browser run passed 31 scenarios with two optional hosted-model scenarios skipped. Both themes, keyboard navigation, and reduced motion remain supported.
+
+## Earlier verification report
 
 TypeScript and the optimized production build pass. All 25 browser scenarios passed across the full run and one targeted recheck, including both actual Ollama checks. The initial dashboard keyboard test targeted the secondary Open link hidden on mobile; it was updated to use the visible query title and passed. New scenarios cover 320px/390px layouts, keyboard menu dismissal, quick navigation, personal-schema isolation, table/diagram switching, empty schemas, and failed-schema recovery. Existing SQL, permissions, study, notes, practice, chart/export, theme, and desktop/mobile workspace workflows passed. Failure-recovery scenarios intentionally intercept selected responses; normal workflows use the isolated Docker API and real synthetic user databases.
 

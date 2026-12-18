@@ -2,14 +2,14 @@
 
 A database workspace for writing SQL, inspecting schemas, and learning DBMS concepts.
 
-![QueryMind dashboard](docs/screenshots/dashboard-desktop.png)
+![QueryMind dashboard](docs/screenshots/dashboard-overview-desktop.png)
 
 ## Features
 
-- SQL editor with query review, approval, results, CSV export, and saved history.
+- SQL editor with query review, approval, results, CSV export, and recent-query reopening.
 - Live database map, table details, and migration drafts.
 - Private connections with permissions for supported reads and writes.
-- SQL practice with sample data, hints, saved drafts, and hidden test cases. Daily questions are released from a reviewed queue at midnight India time.
+- SQL practice with 375 core exercises across 69 topics, at least seven exercises per topic, sample data, hints, saved drafts, and hidden test cases. Topic filters and 20-row pages keep the bank manageable. Daily questions are released from a reviewed queue at midnight India time.
 - Study Notes: 34 searchable chapters covering database fundamentals, relational design, SQL, window functions, transactions, internals, security, and GraphQL, with worked examples, revision questions, and optional private chapter notes.
 - Optional local SQL assistance using Ollama, live schema tools, and scoped retrieval.
 
@@ -17,7 +17,7 @@ A database workspace for writing SQL, inspecting schemas, and learning DBMS conc
 
 On a new Windows PC, double-click **Start QueryMind.cmd**. It installs Docker Desktop if needed, prepares the database and models, and opens the app. Python and Node run inside Docker. Windows may require administrator approval, WSL setup, or a restart; rerun the launcher afterward. See [first-run setup](docs/SETUP.md#windows-first-run-setup).
 
-Requires Python 3.12+, Node 24, and npm. From the project root in PowerShell:
+For manual development, install Python 3.12+, Node 24, and npm. From the project root in PowerShell:
 
 ```powershell
 python -m venv .venv
@@ -42,7 +42,9 @@ For full Compose setup, environment variables, and deployment instructions, see 
 2. Open **Practice Mode** for exercises with their own schemas and sample data.
 3. Use **SQL Workspace** to query the active connection. Review generated or written SQL before approving execution.
 4. Inspect relationships in **Database Map**. **Table Designer** saves migration drafts for review.
-5. Use **Settings** to check services or select a personal connection.
+5. Select **Account settings** in the profile control at the bottom of the sidebar to create or manage a personal database, change appearance, or sign out. On phones, open the navigation menu first.
+
+The sidebar contains six main tools. Query History and duplicate Settings shortcuts are removed; recent queries open directly in SQL Workspace. Both themes use restrained backgrounds and short transitions, with reduced-motion support.
 
 The shared Commerce workspace is read-only. Personal workspaces, history, drafts, and practice progress are account-scoped. Study SQL uses teaching tables unless stated otherwise; examples are not automatically installed or executed.
 
@@ -75,14 +77,16 @@ Start the application before browser tests. Live-model and external-database che
 
 ## Deployment
 
-The [temporary demo](https://querymind-preview.vercel.app) uses a separate sample database and requires the local Docker services and tunnel to stay running. Create a separate demo account; local accounts and notes are not copied.
+[Open the deployed application](https://querymind-preview.vercel.app/). Vercel serves the frontend and proxies `/api/*` to the existing Docker backend on Render. Neon PostgreSQL stores cloud accounts, notes, practice progress, and personal workspace data. This is a separate cloud installation; PC accounts and notes were not copied.
 
-For Vercel, use `frontend` as the root and set the server-only `API_INTERNAL_URL` to an HTTPS backend. The existing backend needs persistent storage and separately running model/retrieval services; deployment configuration is in [Setup](docs/SETUP.md).
+The public core workflows do not require a PC or tunnel to stay online. Hosted Ollama and Qdrant services are not configured; optional local assistance remains available through the documented Docker setup. Render Free may idle or restart, and free service limits still apply. The requested UptimeRobot monitor has not been confirmed active.
+
+For Vercel, use `frontend` as the root and set the server-only `API_INTERNAL_URL` to the HTTPS backend. See [Render deployment](docs/RENDER_DEPLOYMENT.md), [CI/CD](docs/CI_CD.md), and [deployment connections](docs/DEPLOYMENT_CONNECTIONS.md) for the current setup.
 
 For a fresh Docker backend on an Oracle Always Free VM, follow the staged [OCI deployment guide](docs/OCI_ALWAYS_FREE.md). It covers free-tier checks, SSH, HTTPS, persistent data, verification and optional GitHub deployment automation. Cloud provisioning and runtime verification are still pending.
 
-See [interface refinement](docs/INTERFACE_REFINEMENT.md), [architecture](docs/ARCHITECTURE.md), [SQL assistant behavior](docs/ASSISTANT.md), and [daily question scheduling](docs/DAILY_PRACTICE.md) for implementation details. SQL Server support remains experimental. Public production deployment has not been completed.
+See [interface refinement](docs/INTERFACE_REFINEMENT.md), [architecture](docs/ARCHITECTURE.md), [SQL assistant behavior](docs/ASSISTANT.md), [practice catalog](docs/PRACTICE_CATALOG.md), and [daily question scheduling](docs/DAILY_PRACTICE.md) for implementation details. SQL Server support remains experimental. The frontend and core API are deployed; hosted model/retrieval functionality remains pending.
 
 ## Deployment connections
 
-See the [deployment diagram and verified status](docs/DEPLOYMENT_CONNECTIONS.md) for GitHub, Vercel, Render, Neon, Docker dependencies and monitoring. The Render backend and Neon database are still being prepared; the diagram marks planned connections explicitly.
+See the [deployment diagram and verified status](docs/DEPLOYMENT_CONNECTIONS.md) for GitHub, Vercel, Render, Neon, Docker dependencies and monitoring. The diagram distinguishes verified live connections from pending model hosting and monitor activation.
