@@ -1,0 +1,52 @@
+.screen {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100dvh;
+  padding: 72px 24px;
+  background: var(--bg);
+}
+
+.backdrop {
+  position: absolute;
+  inset: -32px;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgb(var(--ink-rgb) / .045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--ink-rgb) / .045) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, #000 24%, transparent 78%);
+  transform: translate3d(var(--auth-shift-x, 0px), var(--auth-shift-y, 0px), 0);
+  transition: transform 350ms cubic-bezier(.22, .7, .25, 1);
+}
+
+.screen :global(.auth-form-wrap) {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  margin: 0;
+  padding: 36px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: 0 16px 56px rgb(0 0 0 / .08);
+}
+
+.screen :global(.auth-form > .brand) { margin-bottom: 28px; font-size: 1.125rem; }
+.screen :global(.auth-form h2) { font-size: 1.625rem; letter-spacing: -.035em; }
+.screen :global(.auth-form > p) { margin-bottom: 26px; line-height: 1.6; }
+.screen :global(.auth-form input) { min-height: 46px; border-radius: 7px; }
+.screen :global(.auth-form > .button) { min-height: 46px; }
+.screen :global(.auth-form .auth-switch) { margin: 24px 0 0; line-height: 1.6; }
+.screen :global(.auth-theme) { z-index: 1; }
+
+@media (max-width: 760px) {
+  .screen { padding: 80px 20px 32px; }
+  .screen :global(.auth-form-wrap) { padding: 28px 24px; max-width: 440px; }
+  .screen :global(.auth-form input) { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse) {
+  .backdrop { transform: none; transition: none; }
+}
