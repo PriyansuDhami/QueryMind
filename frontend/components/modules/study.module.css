@@ -7,6 +7,9 @@
 .count { font-size: .75rem; margin: 10px 0 18px; }
 .chapterNav h2 { font-size: .75rem; color: var(--muted); margin: 18px 0 7px; font-weight: 600; }
 .chapterNav a { display: flex; gap: 9px; font-size: .82rem; line-height: 1.5; border-left: 2px solid transparent; padding: 8px; margin: 2px -5px; border-radius: 2px; }
+.chapterNav a, .notesToggle { transition: color var(--motion-fast) ease, background-color var(--motion-fast) ease, border-color var(--motion-fast) ease; }
+.article > header { animation: var(--motion-fade); }
+.personalNotes:not([hidden]) { animation: var(--motion-reveal); }
 .chapterNav a span { color: var(--muted); font-variant-numeric: tabular-nums; }
 .chapterNav a:hover { background: rgb(var(--ink-rgb) / 0.024); }
 .chapterNav a[aria-current] { background: rgb(var(--ink-rgb) / 0.035); color: var(--text); border-left-color: var(--purple); }

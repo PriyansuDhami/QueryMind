@@ -55,7 +55,7 @@ export default function Study({ userId }: { userId: string }) {
         </>}
       </aside>
       <article className={styles.article} aria-labelledby="study-chapter-title">
-        <header><p className={styles.chapterNumber}>{chapter.group} · Chapter {index + 1} of {studyChapters.length}</p><div className={styles.chapterTitle}><h2 id="study-chapter-title" tabIndex={-1} ref={articleHeading}>{chapter.title}</h2><StudyNotes key={chapter.id} chapterId={chapter.id} userId={userId} /></div><p>{chapter.summary}</p></header>
+        <header key={chapter.id}><p className={styles.chapterNumber}>{chapter.group} · Chapter {index + 1} of {studyChapters.length}</p><div className={styles.chapterTitle}><h2 id="study-chapter-title" tabIndex={-1} ref={articleHeading}>{chapter.title}</h2><StudyNotes key={chapter.id} chapterId={chapter.id} userId={userId} /></div><p>{chapter.summary}</p></header>
         {index === 0 && <div className={styles.readingTip}>New to databases? Start here, then use Next chapter. The SQL examples use teaching tables; each practice exercise provides its own schema.</div>}
         {chapter.sections.map((section, sectionIndex) => <section key={section.title} aria-labelledby={`study-section-${sectionIndex}`}>
           <h3 id={`study-section-${sectionIndex}`}>{section.title}</h3>

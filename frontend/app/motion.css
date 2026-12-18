@@ -1,8 +1,14 @@
-:root { --ease-out: cubic-bezier(.22, .7, .25, 1); }
+:root {
+  --ease-out: cubic-bezier(.22, .7, .25, 1);
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+  --motion-reveal: surface-enter 320ms var(--ease-out) backwards;
+  --motion-fade: content-enter 240ms ease-out backwards;
+}
 
 body { transition: background-color 180ms ease, color 180ms ease; }
 .app-shell { transition: grid-template-columns 200ms var(--ease-out); }
-.button, .icon-button, .sidebar nav a, .mobile-nav a, .draft-row, .challenge-row {
+.button, .icon-button, .sidebar nav a, .mobile-nav a, .draft-row, .challenge-row, .tabs button, details > summary {
   transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms var(--ease-out);
 }
 .button:active:not(:disabled), .icon-button:active:not(:disabled) { transform: scale(.97); }
@@ -13,11 +19,16 @@ body { transition: background-color 180ms ease, color 180ms ease; }
 .notice[role=status] > svg { color: var(--green); }
 .page-heading h1 { text-wrap: balance; }
 .page-heading p:empty { display: none; }
-.result-panel, .map-table-list { animation: surface-enter 240ms var(--ease-out) both; }
-main > :first-child { animation: surface-enter 260ms var(--ease-out) both; }
-.main-shell main > .panel, .main-shell main > .designer-grid, .main-shell main > .practice-split { animation: surface-enter 240ms var(--ease-out) both; }
-.modal-backdrop { animation: backdrop-enter 140ms ease both; }
-.modal { animation: dialog-enter 200ms var(--ease-out) both; }
+/* Fade large layouts without transforming editors, sticky panels or map canvases. */
+.main-shell main > * { animation: var(--motion-fade); }
+.result-panel, .result-view, .map-table-list, .history-detail, .column-design { animation: var(--motion-fade); }
+.notice, .verdict, .sample-feedback { animation: var(--motion-reveal); }
+.modal-backdrop, .sidebar-backdrop { animation: backdrop-enter 140ms ease backwards; }
+.modal { animation: dialog-enter 200ms var(--ease-out) backwards; }
+.panel { transition: border-color var(--motion-base) ease, box-shadow var(--motion-base) ease; }
+.progress-track > div { transition: width 360ms var(--ease-out); }
+details[open] > :not(summary) { animation: var(--motion-fade); }
+details > summary:hover { color: var(--purple); }
 .schema-node { transition: border-color 160ms ease, box-shadow 160ms ease; }
 .schema-node:hover { border-color: color-mix(in srgb, var(--green) 40%, var(--border)); }
 .panel input, .panel textarea, .panel select { transition: border-color 160ms ease, box-shadow 160ms ease; }
@@ -29,6 +40,7 @@ main > :first-child { animation: surface-enter 260ms var(--ease-out) both; }
   .challenge-row:hover, .draft-row:hover { background: rgb(var(--ink-rgb) / .035); }
 }
 @keyframes surface-enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes content-enter { from { opacity: .55; } to { opacity: 1; } }
 @keyframes backdrop-enter { from { opacity: 0; } to { opacity: 1; } }
 @keyframes dialog-enter { from { opacity: 0; transform: translateY(8px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
